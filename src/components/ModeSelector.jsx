@@ -14,7 +14,7 @@ export default function ModeSelector({ activeMode, onSelect }) {
   return (
     <nav
       aria-label="Pilih mode randomizer"
-      className="flex overflow-x-auto pb-2 gap-2.5 sm:grid sm:grid-cols-4 lg:grid-cols-7 sm:overflow-visible sm:pb-0"
+      className="flex overflow-x-auto pb-2.5 gap-2.5 sm:grid sm:grid-cols-4 lg:grid-cols-7 sm:overflow-visible sm:pb-0"
       style={{ WebkitOverflowScrolling: 'touch' }}
     >
       {MODES.map((mode) => {
@@ -28,39 +28,29 @@ export default function ModeSelector({ activeMode, onSelect }) {
             whileTap={{ scale: 0.97 }}
             className={`
               relative flex-shrink-0 min-w-[146px] sm:min-w-0 flex items-center gap-2.5 px-3 py-2.5 text-left
-              border-2 transition-all duration-150 group overflow-hidden
+              rounded-2xl border-2 border-slate-900 transition-all duration-150 group overflow-hidden
               ${isActive
-                ? 'border-yellow-400 bg-gradient-to-br from-yellow-400/20 via-yellow-400/10 to-blue-600/15 shadow-[4px_4px_0px_#FFE600]'
-                : 'border-white/15 bg-[#0B132B]/75 hover:border-blue-400/60 hover:bg-[#101C40]/85 hover:shadow-[3px_3px_0px_#1B4FFF]'
+                ? 'bg-[#FFE600] text-slate-900 shadow-[4px_4px_0px_#0F172A]'
+                : 'bg-white/75 backdrop-blur-xl text-slate-900 hover:bg-white shadow-[3px_3px_0px_#1B4FFF]'
               }
             `}
           >
-            {isActive && (
-              <motion.div
-                layoutId="mode-active-bar"
-                className="absolute left-0 top-0 bottom-0 w-1.5 bg-yellow-400"
-                transition={{ type: 'spring', stiffness: 350, damping: 28 }}
-              />
-            )}
-
             <span
-              className={`w-9 h-9 flex items-center justify-center border text-lg flex-shrink-0 transition-colors ${
+              className={`w-9 h-9 rounded-xl flex items-center justify-center text-lg flex-shrink-0 border-2 border-slate-900 transition-colors ${
                 isActive
-                  ? 'bg-yellow-400/20 border-yellow-400/60'
-                  : 'bg-white/[0.04] border-white/15 group-hover:border-blue-400/40'
+                  ? 'bg-[#1B4FFF] text-white'
+                  : 'bg-blue-50 group-hover:bg-[#FFE600]'
               }`}
             >
               {mode.emoji}
             </span>
             <div className="min-w-0 flex-1">
-              <div
-                className={`font-display font-bold text-xs sm:text-sm uppercase tracking-wide truncate ${
-                  isActive ? 'text-yellow-300' : 'text-white group-hover:text-blue-200'
-                }`}
-              >
+              <div className="font-display font-extrabold text-xs sm:text-sm tracking-tight truncate text-slate-900">
                 {mode.label}
               </div>
-              <div className="text-white/55 text-[11px] font-mono truncate">{mode.desc}</div>
+              <div className={`text-[11px] font-mono truncate ${isActive ? 'text-slate-800 font-semibold' : 'text-slate-500'}`}>
+                {mode.desc}
+              </div>
             </div>
           </motion.button>
         )

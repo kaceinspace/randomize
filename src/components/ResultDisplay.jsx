@@ -4,6 +4,7 @@ import { useStore } from '../store'
 import { playSpinStart, playWin } from '../utils/sounds'
 import { fireConfetti } from '../utils/confetti'
 import { exportWithOffscreenContainer, formatExportTimestamp } from '../utils/exportImage'
+import OnigiriMascot from './OnigiriMascot'
 
 // Fisher-Yates shuffle
 function shuffle(arr) {
@@ -17,10 +18,10 @@ function shuffle(arr) {
 
 const WHEEL_PALETTE = [
   { bg: '#1B4FFF', text: '#FFFFFF' },
-  { bg: '#FFE600', text: '#0A0A0A' },
+  { bg: '#FFE600', text: '#0F172A' },
   { bg: '#0A2ED6', text: '#FFFFFF' },
-  { bg: '#00C2FF', text: '#0A0A0A' },
-  { bg: '#D4BF00', text: '#0A0A0A' },
+  { bg: '#00C2FF', text: '#0F172A' },
+  { bg: '#FEF08A', text: '#0F172A' },
 ]
 
 function polarToCartesian(cx, cy, r, angleDeg) {
@@ -72,7 +73,7 @@ function SpinnerWheel({ names, rotationDeg, maxSize = 272 }) {
       <motion.div
         animate={{ rotate: rotationDeg }}
         transition={{ duration: 3, ease: [0.15, 0.9, 0.2, 1] }}
-        className="w-full h-full rounded-full border-4 border-white/80 shadow-[0_0_24px_rgba(27,79,255,0.45)] overflow-hidden"
+        className="w-full h-full rounded-full border-4 border-slate-900 shadow-[6px_6px_0px_#1B4FFF] overflow-hidden"
       >
         <svg viewBox="0 0 320 320" className="w-full h-full">
           {names.length === 0 ? (
@@ -106,8 +107,8 @@ function SpinnerWheel({ names, rotationDeg, maxSize = 272 }) {
                   <path
                     d={describeSlice(cx, cy, radius, startAngle, endAngle)}
                     fill={palette.bg}
-                    stroke="#0A0A0A"
-                    strokeWidth="2"
+                    stroke="#0F172A"
+                    strokeWidth="2.5"
                   />
                   <g transform={`translate(${cx}, ${cy}) rotate(${midAngle - 90})`}>
                     <text
@@ -149,25 +150,25 @@ function ResultCard({ name, index, delay = 0 }) {
         stiffness: 200,
         damping: 18,
       }}
-      className="glass-blue border-2 border-blue-500/45 p-3.5 flex items-center gap-3 group"
+      className="glass-blue p-3.5 flex items-center gap-3 group"
       style={{ perspective: '800px', transformStyle: 'preserve-3d' }}
     >
       <motion.span
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}
         transition={{ delay: delay + 0.15, type: 'spring', stiffness: 300 }}
-        className="w-8 h-8 flex items-center justify-center bg-blue-600 border-2 border-blue-300 font-mono font-bold text-sm text-white flex-shrink-0"
+        className="w-8 h-8 rounded-full flex items-center justify-center bg-[#1B4FFF] border-2 border-slate-900 font-mono font-bold text-sm text-white flex-shrink-0"
       >
         {index + 1}
       </motion.span>
-      <span className="font-display font-bold text-base sm:text-lg text-white flex-1 break-words">{name}</span>
+      <span className="font-display font-bold text-base sm:text-lg text-slate-900 flex-1 break-words">{name}</span>
       <motion.div
         initial={{ opacity: 0, x: -8 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ delay: delay + 0.25 }}
-        className="text-yellow-400 text-lg flex-shrink-0"
+        className="text-lg flex-shrink-0"
       >
-        ✦
+        🍙
       </motion.div>
     </motion.div>
   )
@@ -180,7 +181,7 @@ function SlotMachine({ isSpinning, value }) {
         {isSpinning ? (
           <motion.div
             key="spinning"
-            className="font-display font-black text-4xl text-blue-400"
+            className="font-display font-black text-4xl text-[#1B4FFF]"
             animate={{ y: [0, -60, 60, 0], opacity: [1, 0, 0, 1] }}
             transition={{ duration: 0.15, repeat: Infinity }}
           >
@@ -192,13 +193,13 @@ function SlotMachine({ isSpinning, value }) {
             initial={{ y: 50, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ type: 'spring', stiffness: 300, damping: 18 }}
-            className="font-display font-black text-3xl sm:text-4xl text-yellow-400 text-center break-words"
+            className="font-display font-black text-3xl sm:text-4xl text-[#1B4FFF] text-center break-words"
           >
             {value}
           </motion.div>
         ) : (
-          <motion.div key="empty" className="font-mono text-white/45 text-sm">
-            — tekan RANDOMIZE —
+          <motion.div key="empty" className="font-mono font-semibold text-slate-400 text-sm">
+            🍙 — tekan RANDOMIZE —
           </motion.div>
         )}
       </AnimatePresence>
@@ -524,11 +525,11 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="font-display font-extrabold text-sm sm:text-lg uppercase tracking-wide sm:tracking-widest text-white flex items-center gap-2">
+          <h2 className="font-display font-extrabold text-base sm:text-lg tracking-tight text-slate-900 flex items-center gap-2">
             <span>{modeLabels[mode]?.emoji}</span>
             <span>{modeLabels[mode]?.title}</span>
           </h2>
-          <p className="text-white/50 text-xs font-mono">Hasil randomisasi</p>
+          <p className="text-slate-500 text-xs font-sans">Hasil randomisasi</p>
         </div>
 
         <div className="flex flex-wrap gap-2 items-center">
@@ -536,9 +537,9 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
             <motion.button
               onClick={() => setIsMaximized(true)}
               whileTap={{ scale: 0.92 }}
-              className="text-xs font-mono border border-blue-400/50 text-blue-300 hover:bg-blue-500/15 px-3 py-1.5 transition-all"
+              className="text-xs font-mono font-bold rounded-full bg-blue-50 border-2 border-slate-900 text-[#1B4FFF] hover:bg-blue-100 px-3.5 py-1.5 shadow-[2px_2px_0px_#0F172A] transition-all"
             >
-              ⤢ MAXIMIZE
+              ⤢ Maximize
             </motion.button>
           )}
 
@@ -546,9 +547,9 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
             <motion.button
               onClick={deleteResult}
               whileTap={{ scale: 0.92 }}
-              className="text-xs font-mono border border-red-400/50 text-red-300 hover:bg-red-500/15 px-3 py-1.5 transition-all"
+              className="text-xs font-mono font-bold rounded-full bg-rose-100 border-2 border-slate-900 text-rose-700 hover:bg-rose-200 px-3.5 py-1.5 shadow-[2px_2px_0px_#0F172A] transition-all"
             >
-              🗑️ HAPUS
+              🗑️ Hapus
             </motion.button>
           )}
 
@@ -559,9 +560,9 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
               initial={{ opacity: 0, scale: 0.85 }}
               animate={{ opacity: 1, scale: 1 }}
               whileTap={{ scale: 0.92 }}
-              className="text-xs font-mono border border-white/25 hover:border-yellow-400 text-white/75 hover:text-yellow-300 px-3 py-1.5 transition-all"
+              className="text-xs font-mono font-bold rounded-full bg-white border-2 border-slate-900 text-slate-900 hover:bg-blue-50 px-3.5 py-1.5 shadow-[2px_2px_0px_#1B4FFF] transition-all"
             >
-              {copied ? '✓ COPIED!' : '⎘ COPY'}
+              {copied ? '✓ Copied!' : '⎘ Copy'}
             </motion.button>
           )}
 
@@ -573,9 +574,9 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
               initial={{ opacity: 0, scale: 0.85 }}
               animate={{ opacity: 1, scale: 1 }}
               whileTap={{ scale: 0.92 }}
-              className="text-xs font-mono font-bold border-2 border-yellow-400/70 bg-yellow-400/10 text-yellow-300 hover:bg-yellow-400/20 px-3 py-1.5 transition-all disabled:opacity-50"
+              className="text-xs font-mono font-bold rounded-full bg-[#FFE600] border-2 border-slate-900 text-slate-900 hover:bg-yellow-300 px-4 py-1.5 shadow-[2px_2px_0px_#0F172A] transition-all disabled:opacity-50"
             >
-              {isExporting ? '⏳ EXPORTING...' : '📸 EXPORT PNG'}
+              {isExporting ? '⏳ Exporting...' : '📸 Export PNG'}
             </motion.button>
           )}
         </div>
@@ -583,25 +584,25 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
 
       {/* Result Area */}
       <div className="flex-1 flex flex-col gap-3 min-h-0 overflow-y-auto pr-1">
-        {/* Single mode — big slot machine */}
+        {/* Single mode — aura hero slot */}
         {mode === 'single' && (
-          <div className="relative glass border-2 border-white/20 p-4 sm:p-8 flex flex-col items-center justify-center gap-4 my-auto w-full max-w-2xl mx-auto shadow-[4px_4px_0px_rgba(27,79,255,0.45)]">
-            {/* Corner accents */}
-            <span className="absolute top-1.5 left-1.5 w-2.5 h-2.5 border-t-2 border-l-2 border-yellow-400/70" />
-            <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 border-t-2 border-r-2 border-yellow-400/70" />
-            <span className="absolute bottom-1.5 left-1.5 w-2.5 h-2.5 border-b-2 border-l-2 border-yellow-400/70" />
-            <span className="absolute bottom-1.5 right-1.5 w-2.5 h-2.5 border-b-2 border-r-2 border-yellow-400/70" />
-
-            <div className="w-full border-2 border-blue-400/50 bg-gradient-to-b from-blue-950/70 to-[#060B1A]/90 p-5 sm:p-7 text-center shadow-[inset_0_0_30px_rgba(27,79,255,0.2)]" style={{ minHeight: 96 }}>
+          <div className="relative bg-white/85 border-2 border-slate-900 rounded-3xl p-5 sm:p-8 flex flex-col items-center justify-center gap-4 my-auto w-full max-w-2xl mx-auto shadow-[6px_6px_0px_#FFE600]">
+            <div className="w-12 h-12 -mt-2">
+              <OnigiriMascot className="w-full h-full" mood={result ? 'cool' : 'happy'} />
+            </div>
+            <div
+              className="w-full rounded-2xl border-2 border-slate-900 bg-gradient-to-br from-blue-50 via-white to-yellow-50 p-5 sm:p-7 text-center shadow-[inset_0_2px_10px_rgba(27,79,255,0.08)]"
+              style={{ minHeight: 96 }}
+            >
               <SlotMachine isSpinning={isSpinning} value={result?.value} />
             </div>
             {result && (
               <motion.div
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="font-mono text-xs text-yellow-300 bg-yellow-400/10 border border-yellow-400/35 px-3 py-1"
+                className="font-mono font-bold text-xs text-slate-900 bg-[#FFE600] border-2 border-slate-900 rounded-full px-4 py-1.5 shadow-[2px_2px_0px_#1B4FFF]"
               >
-                🎉 Selamat! Nama terpilih secara acak.
+                🍙 Selamat! Nama terpilih secara acak.
               </motion.div>
             )}
           </div>
@@ -609,17 +610,17 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
 
         {/* Spinner mode */}
         {mode === 'spinner' && (
-          <div className="glass border-2 border-white/20 p-5 sm:p-6 flex flex-col items-center justify-center gap-4 overflow-hidden my-auto w-full max-w-2xl mx-auto shadow-[4px_4px_0px_rgba(27,79,255,0.45)]">
-            <div className="p-2.5 rounded-full bg-gradient-to-tr from-blue-600/30 via-cyan-400/15 to-yellow-400/30 border border-white/15">
+          <div className="bg-white/85 border-2 border-slate-900 rounded-3xl p-5 sm:p-6 flex flex-col items-center justify-center gap-4 overflow-hidden my-auto w-full max-w-2xl mx-auto shadow-[6px_6px_0px_#FFE600]">
+            <div className="p-2.5 rounded-full bg-gradient-to-tr from-[#1B4FFF]/25 via-white to-[#FFE600]/40 border-2 border-slate-900">
               <SpinnerWheel names={names} rotationDeg={rotationDeg} maxSize={320} />
             </div>
             {result && !isSpinning && (
               <motion.div
                 initial={{ opacity: 0, y: 10, scale: 0.85 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                className="font-display font-black text-2xl sm:text-3xl text-yellow-400 text-center mt-1 bg-yellow-400/10 border-2 border-yellow-400/50 px-5 py-2 shadow-[3px_3px_0px_#FFE600]"
+                className="font-display font-black text-2xl sm:text-3xl text-slate-900 text-center mt-1 bg-[#FFE600] border-2 border-slate-900 rounded-full px-6 py-2 shadow-[4px_4px_0px_#1B4FFF]"
               >
-                🎉 {result.value} 🎉
+                🍙 {result.value} 🎉
               </motion.div>
             )}
           </div>
@@ -629,7 +630,7 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
         {(mode === 'double' || mode === 'many') && (
           <div className="flex flex-col gap-2">
             {isSpinning ? (
-              <div className="glass border-2 border-white/15 p-8 flex items-center justify-center">
+              <div className="bg-white/70 border border-white rounded-3xl p-10 flex items-center justify-center">
                 <motion.div
                   animate={{ rotate: 360 }}
                   transition={{ duration: 0.5, repeat: Infinity, ease: 'linear' }}
@@ -645,8 +646,8 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
                 ))}
               </div>
             ) : (
-              <div className="glass border-2 border-white/15 p-8 flex items-center justify-center">
-                <p className="font-mono text-white/45 text-sm">— tekan RANDOMIZE —</p>
+              <div className="bg-white/65 border border-white rounded-3xl p-10 flex items-center justify-center">
+                <p className="font-sans font-medium text-slate-400 text-sm">— tekan RANDOMIZE —</p>
               </div>
             )}
           </div>
@@ -656,7 +657,7 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
         {mode === 'pair' && (
           <div className="flex flex-col gap-2.5">
             {isSpinning ? (
-              <div className="glass border-2 border-white/15 p-8 flex items-center justify-center">
+              <div className="bg-white/70 border border-white rounded-3xl p-10 flex items-center justify-center">
                 <motion.div
                   animate={{ rotate: 360 }}
                   transition={{ duration: 0.5, repeat: Infinity, ease: 'linear' }}
@@ -674,27 +675,27 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
                   transition={{ delay: i * 0.07, type: 'spring', stiffness: 200 }}
                   className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] gap-2 sm:gap-2.5 items-center"
                 >
-                  <div className="glass-blue border border-blue-400/50 p-3 text-center">
-                    <p className="text-[11px] text-blue-300/80 font-mono mb-0.5">Kelompok A</p>
-                    <p className="font-bold text-white text-sm sm:text-base break-words">{a}</p>
+                  <div className="glass-blue p-3 text-center">
+                    <p className="text-[11px] text-indigo-600 font-mono font-semibold mb-0.5">Kelompok A</p>
+                    <p className="font-bold text-slate-900 text-sm sm:text-base break-words">{a}</p>
                   </div>
                   <motion.div
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
                     transition={{ delay: i * 0.07 + 0.15, type: 'spring', stiffness: 300 }}
-                    className="font-mono text-yellow-400 font-black text-xl text-center px-1"
+                    className="font-mono text-indigo-600 font-black text-xl text-center px-1"
                   >
                     ↔
                   </motion.div>
-                  <div className="glass-yellow border border-yellow-400/50 p-3 text-center">
-                    <p className="text-[11px] text-yellow-300/80 font-mono mb-0.5">Kelompok B</p>
-                    <p className="font-bold text-white text-sm sm:text-base break-words">{b}</p>
+                  <div className="glass-yellow p-3 text-center">
+                    <p className="text-[11px] text-amber-700 font-mono font-semibold mb-0.5">Kelompok B</p>
+                    <p className="font-bold text-slate-900 text-sm sm:text-base break-words">{b}</p>
                   </div>
                 </motion.div>
               ))
             ) : (
-              <div className="glass border-2 border-white/15 p-8 flex items-center justify-center">
-                <p className="font-mono text-white/45 text-sm text-center">
+              <div className="bg-white/65 border border-white rounded-3xl p-10 flex items-center justify-center">
+                <p className="font-sans font-medium text-slate-400 text-sm text-center">
                   Isi kelompok A &amp; B dulu,<br />lalu tekan RANDOMIZE
                 </p>
               </div>
@@ -706,7 +707,7 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
         {mode === 'team' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
             {isSpinning ? (
-              <div className="col-span-full glass border-2 border-white/15 p-8 flex items-center justify-center">
+              <div className="col-span-full bg-white/70 border border-white rounded-3xl p-10 flex items-center justify-center">
                 <motion.div
                   animate={{ rotate: 360 }}
                   transition={{ duration: 0.5, repeat: Infinity, ease: 'linear' }}
@@ -722,15 +723,21 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
                   initial={{ opacity: 0, y: 16, scale: 0.95 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   transition={{ delay: i * 0.07, type: 'spring', stiffness: 200 }}
-                  className={`glass border-2 p-3.5 ${i % 2 === 0 ? 'border-blue-400/45' : 'border-yellow-400/45'}`}
+                  className={`rounded-2xl border-2 border-slate-900 p-4 ${
+                    i % 2 === 0
+                      ? 'bg-gradient-to-br from-white to-blue-100/80 shadow-[4px_4px_0px_#1B4FFF]'
+                      : 'bg-gradient-to-br from-white to-yellow-100/85 shadow-[4px_4px_0px_#FFE600]'
+                  }`}
                 >
                   <div
-                    className={`font-display font-bold text-sm uppercase mb-2.5 pb-1.5 border-b border-white/10 flex justify-between items-center ${
-                      i % 2 === 0 ? 'text-blue-300' : 'text-yellow-300'
+                    className={`font-display font-extrabold text-sm mb-2.5 pb-1.5 border-b-2 border-slate-900/10 flex justify-between items-center ${
+                      i % 2 === 0 ? 'text-[#1B4FFF]' : 'text-slate-900'
                     }`}
                   >
                     <span>Tim {i + 1}</span>
-                    <span className="font-mono text-[11px] text-white/50">{team.length}</span>
+                    <span className="font-mono text-[11px] bg-white border border-slate-900 px-2 py-0.5 rounded-full text-slate-900">
+                      {team.length}
+                    </span>
                   </div>
                   <div className="flex flex-col gap-1.5">
                     {team.map((name, j) => (
@@ -739,9 +746,9 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
                         initial={{ opacity: 0, x: -8 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: i * 0.07 + j * 0.04 }}
-                        className="text-sm text-white font-medium flex items-center gap-2"
+                        className="text-sm text-slate-800 font-medium flex items-center gap-2"
                       >
-                        <span className="w-5 h-5 flex items-center justify-center bg-white/10 text-[11px] font-mono text-white/80 flex-shrink-0">
+                        <span className="w-5 h-5 rounded-full flex items-center justify-center bg-white border border-slate-200 text-[11px] font-mono text-slate-600 flex-shrink-0">
                           {j + 1}
                         </span>
                         <span className="break-words">{name}</span>
@@ -751,8 +758,8 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
                 </motion.div>
               ))
             ) : (
-              <div className="col-span-full glass border-2 border-white/15 p-8 flex items-center justify-center">
-                <p className="font-mono text-white/45 text-sm">— tekan RANDOMIZE —</p>
+              <div className="col-span-full bg-white/65 border border-white rounded-3xl p-10 flex items-center justify-center">
+                <p className="font-sans font-medium text-slate-400 text-sm">— tekan RANDOMIZE —</p>
               </div>
             )}
           </div>
@@ -764,20 +771,20 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
         id="randomize-btn"
         onClick={doRandom}
         disabled={!canRandom() || isSpinning}
-        whileHover={canRandom() && !isSpinning ? { scale: 1.015, y: -2 } : {}}
-        whileTap={canRandom() && !isSpinning ? { scale: 0.985, y: 2 } : {}}
+        whileHover={canRandom() && !isSpinning ? { scale: 1.01, y: -1 } : {}}
+        whileTap={canRandom() && !isSpinning ? { scale: 0.985, y: 1 } : {}}
         className={`
-          relative w-full py-4 font-display font-black text-lg uppercase tracking-widest
-          border-3 transition-all overflow-hidden
+          relative w-full py-4 rounded-full font-display font-black text-base sm:text-lg uppercase tracking-wider
+          border-2 border-slate-900 transition-all overflow-hidden
           ${canRandom() && !isSpinning
-            ? 'bg-gradient-to-r from-[#1B4FFF] to-[#2563EB] border-white text-white shadow-[5px_5px_0px_#FFE600] hover:shadow-[7px_7px_0px_#FFE600] cursor-pointer'
-            : 'bg-white/5 border-white/20 text-white/35 cursor-not-allowed shadow-none'
+            ? 'bg-[#1B4FFF] text-white shadow-[5px_5px_0px_#FFE600] hover:shadow-[6px_6px_0px_#FFE600] cursor-pointer'
+            : 'bg-slate-200/80 text-slate-400 cursor-not-allowed shadow-none'
           }
         `}
       >
         {canRandom() && !isSpinning && (
           <div
-            className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent animate-shimmer"
+            className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-shimmer"
             style={{ backgroundSize: '200% 100%' }}
           />
         )}
@@ -785,18 +792,18 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
           {isSpinning ? (
             <>
               <motion.span animate={{ rotate: 360 }} transition={{ duration: 0.5, repeat: Infinity, ease: 'linear' }}>
-                🎲
+                🍙
               </motion.span>
               Randomizing...
             </>
           ) : (
-            <>🎲 RANDOMIZE!</>
+            <>🍙 RANDOMIZE!</>
           )}
         </span>
       </motion.button>
 
       {!canRandom() && !isSpinning && names.length === 0 && (
-        <p className="text-center text-xs font-mono text-white/45">
+        <p className="text-center text-xs font-sans text-slate-500">
           Tambah nama dulu di panel kiri!
         </p>
       )}
@@ -808,11 +815,11 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
-            className="fixed inset-0 z-50 bg-[#060B1A]/95 backdrop-blur-xl flex flex-col items-center justify-center p-6 sm:p-8"
+            className="fixed inset-0 z-50 bg-[#EEF2FF]/95 backdrop-blur-2xl flex flex-col items-center justify-center p-6 sm:p-8"
           >
             <button
               onClick={() => setIsMaximized(false)}
-              className="absolute top-6 right-6 text-white/60 hover:text-white text-4xl hover:scale-110 transition-transform"
+              className="absolute top-6 right-6 w-11 h-11 rounded-full bg-white border border-indigo-100 text-slate-600 hover:text-slate-900 text-2xl flex items-center justify-center shadow-md hover:scale-105 transition-transform"
               aria-label="Tutup mode layar penuh"
             >
               ×
@@ -831,7 +838,7 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
                   <motion.div
                     initial={{ opacity: 0, y: 16, scale: 0.7 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    className="font-display font-black text-4xl sm:text-6xl text-yellow-400 text-center drop-shadow-[0_4px_4px_rgba(0,0,0,0.6)]"
+                    className="font-display font-black text-4xl sm:text-6xl bg-gradient-to-r from-[#2F45FF] to-[#7C3AED] bg-clip-text text-transparent text-center"
                   >
                     🎉 {result.value} 🎉
                   </motion.div>
@@ -842,17 +849,17 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
                 <motion.button
                   onClick={doRandom}
                   disabled={!canRandom() || isSpinning}
-                  whileHover={canRandom() && !isSpinning ? { scale: 1.03 } : {}}
-                  whileTap={canRandom() && !isSpinning ? { scale: 0.97 } : {}}
+                  whileHover={canRandom() && !isSpinning ? { scale: 1.02 } : {}}
+                  whileTap={canRandom() && !isSpinning ? { scale: 0.98 } : {}}
                   className={`
-                    w-full py-4 font-display font-black text-xl uppercase tracking-widest border-4 transition-all
+                    w-full py-4 rounded-full font-display font-extrabold text-xl uppercase tracking-wider transition-all
                     ${canRandom() && !isSpinning
-                      ? 'bg-brute-blue border-white text-white shadow-[6px_6px_0px_#FFE600]'
-                      : 'bg-white/5 border-white/20 text-white/35 cursor-not-allowed'
+                      ? 'bg-gradient-to-r from-[#2F45FF] to-[#7C3AED] text-white shadow-[0_14px_28px_-6px_rgba(47,69,255,0.45)]'
+                      : 'bg-slate-200 text-slate-400 cursor-not-allowed'
                     }
                   `}
                 >
-                  {isSpinning ? 'SPINNING...' : '🎲 RANDOMIZE!'}
+                  {isSpinning ? 'SPINNING...' : '✨ RANDOMIZE!'}
                 </motion.button>
 
                 {result && !isSpinning && (
@@ -860,13 +867,13 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
                     <button
                       onClick={handleExportPng}
                       disabled={isExporting}
-                      className="flex-1 py-3 font-mono font-bold text-sm text-yellow-300 border-2 border-yellow-400/60 hover:bg-yellow-400/15 transition-all uppercase"
+                      className="flex-1 py-3 rounded-full font-sans font-bold text-sm bg-slate-900 text-white hover:bg-indigo-700 transition-all"
                     >
                       {isExporting ? '⏳ Exporting...' : '📸 Export PNG'}
                     </button>
                     <button
                       onClick={deleteResult}
-                      className="flex-1 py-3 font-mono font-bold text-sm text-red-300 border-2 border-red-500/50 hover:bg-red-500/20 hover:border-red-400 transition-all uppercase"
+                      className="flex-1 py-3 rounded-full font-sans font-bold text-sm bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition-all"
                     >
                       🗑️ Hapus "{result.value}"
                     </button>

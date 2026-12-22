@@ -178,7 +178,7 @@ function propagateWinners(tournament, roundIndex) {
 }
 
 // ─── SVG Connectors ─────────────────────────────────────────────────────────
-function ConnectorSVG({ fromYs, toYs, totalH, color = 'rgba(147, 197, 253, 0.35)' }) {
+function ConnectorSVG({ fromYs, toYs, totalH, color = 'rgba(27, 79, 255, 0.45)' }) {
   const MIDX = CONN_W / 2
 
   return (
@@ -216,10 +216,10 @@ function MatchupCard({ matchup, r, i, numRounds, isActive, canInteract, onPick, 
   if (isGhost) {
     return (
       <div
-        className="absolute border border-white/10 flex items-center justify-center opacity-30"
+        className="absolute rounded-xl border border-indigo-200/60 bg-white/40 flex items-center justify-center opacity-50"
         style={{ top: y, width: CARD_W, height: CARD_H }}
       >
-        <span className="font-mono text-[10px] text-white/40 uppercase tracking-widest">bye</span>
+        <span className="font-mono text-[10px] text-slate-400 uppercase tracking-widest">bye</span>
       </div>
     )
   }
@@ -227,13 +227,13 @@ function MatchupCard({ matchup, r, i, numRounds, isActive, canInteract, onPick, 
   if (matchup.isBye) {
     return (
       <div
-        className="absolute border border-yellow-400/35 bg-yellow-400/10 flex items-center gap-2 px-2.5"
+        className="absolute rounded-xl border border-amber-300 bg-amber-50/90 flex items-center gap-2 px-2.5 shadow-sm"
         style={{ top: y, width: CARD_W, height: CARD_H }}
       >
-        <span className="text-yellow-400 text-xs flex-shrink-0">⚡</span>
+        <span className="text-amber-500 text-xs flex-shrink-0">⚡</span>
         <div className="min-w-0">
-          <p className="font-mono text-[9px] text-yellow-300/80 uppercase leading-tight">auto bye</p>
-          <p className="font-bold text-xs text-white truncate">{matchup.winner}</p>
+          <p className="font-mono text-[9px] text-amber-700 font-bold uppercase leading-tight">auto bye</p>
+          <p className="font-bold text-xs text-slate-900 truncate">{matchup.winner}</p>
         </div>
       </div>
     )
@@ -242,13 +242,13 @@ function MatchupCard({ matchup, r, i, numRounds, isActive, canInteract, onPick, 
   if (matchup.a === null || matchup.b === null) {
     return (
       <div
-        className="absolute border border-white/15 bg-white/[0.02] flex flex-col divide-y divide-white/10"
+        className="absolute rounded-xl border border-indigo-200/80 bg-white/60 flex flex-col divide-y divide-indigo-100"
         style={{ top: y, width: CARD_W, height: CARD_H }}
       >
         {[matchup.a, matchup.b].map((p, j) => (
           <div key={j} className="flex-1 flex items-center px-2.5 gap-2">
-            <span className="w-2 h-2 rounded-full bg-white/15 flex-shrink-0" />
-            <span className={`font-mono text-[11px] truncate ${p ? 'text-white/80 font-semibold' : 'text-white/35'}`}>
+            <span className="w-2 h-2 rounded-full bg-indigo-200 flex-shrink-0" />
+            <span className={`font-sans text-[11px] truncate ${p ? 'text-slate-800 font-semibold' : 'text-slate-400'}`}>
               {p ?? 'TBD'}
             </span>
           </div>
@@ -261,11 +261,11 @@ function MatchupCard({ matchup, r, i, numRounds, isActive, canInteract, onPick, 
 
   return (
     <div
-      className={`relative absolute border-2 flex flex-col divide-y overflow-hidden transition-all ${hasWinner
-        ? 'border-yellow-400/60 divide-yellow-400/20 bg-slate-900/80'
+      className={`relative absolute rounded-xl border-2 flex flex-col divide-y overflow-hidden transition-all ${hasWinner
+        ? 'border-slate-900 divide-slate-900/15 bg-white shadow-[3px_3px_0px_#FFE600]'
         : isActive
-          ? 'border-blue-400/80 divide-blue-400/25 bg-slate-900/70 shadow-[0_0_12px_rgba(27,79,255,0.3)]'
-          : 'border-white/25 divide-white/15 bg-slate-900/50'
+          ? 'border-slate-900 divide-slate-900/15 bg-white shadow-[3px_3px_0px_#1B4FFF]'
+          : 'border-slate-900/50 divide-slate-900/10 bg-white/80'
         }`}
       style={{ top: y, width: CARD_W, height: CARD_H }}
     >
@@ -273,7 +273,7 @@ function MatchupCard({ matchup, r, i, numRounds, isActive, canInteract, onPick, 
         <button
           onClick={() => onUndo(r, i)}
           title="Batalkan pilihan pemenang"
-          className="absolute right-1 top-1/2 -translate-y-1/2 z-10 w-5 h-5 flex items-center justify-center bg-slate-800/90 border border-white/25 text-white/60 hover:text-yellow-300 hover:border-yellow-400 text-[10px] font-mono transition-colors"
+          className="absolute right-1 top-1/2 -translate-y-1/2 z-10 w-5 h-5 rounded-full flex items-center justify-center bg-white border border-indigo-200 text-slate-500 hover:text-indigo-700 hover:border-indigo-400 text-[10px] font-mono shadow-sm transition-colors"
         >
           ↺
         </button>
@@ -287,24 +287,24 @@ function MatchupCard({ matchup, r, i, numRounds, isActive, canInteract, onPick, 
         return (
           <div
             key={j}
-            className={`flex-1 flex items-center gap-1 pl-2 pr-1.5 min-w-0 transition-all group ${matchup.winner === player ? 'bg-yellow-400/15' : ''
+            className={`flex-1 flex items-center gap-1 pl-2.5 pr-1.5 min-w-0 transition-all group ${matchup.winner === player ? 'bg-amber-50/90' : ''
               }`}
           >
             <button
               onClick={() => canInteract && player && !hasWinner && onPick(r, i, player)}
               disabled={!canInteract || hasWinner}
-              className={`flex items-center gap-1.5 flex-1 min-w-0 text-left ${canInteract && !hasWinner ? 'hover:bg-blue-500/20 cursor-pointer' : ''
+              className={`flex items-center gap-1.5 flex-1 min-w-0 text-left ${canInteract && !hasWinner ? 'hover:bg-indigo-50 cursor-pointer rounded' : ''
                 }`}
             >
               {matchup.winner === player
-                ? <span className="text-yellow-400 text-xs leading-none flex-shrink-0">★</span>
+                ? <span className="text-amber-500 text-xs leading-none flex-shrink-0">★</span>
                 : isActive && !hasWinner
-                  ? <span className="w-2.5 h-2.5 rounded-full border border-white/35 flex-shrink-0 group-hover:border-blue-400 transition-colors" />
+                  ? <span className="w-2.5 h-2.5 rounded-full border border-indigo-300 flex-shrink-0 group-hover:border-indigo-600 transition-colors" />
                   : <span className="w-2.5 flex-shrink-0" />
               }
-              < span className={`font-bold text-xs truncate transition-all ${hasWinner && matchup.winner !== player
-                ? 'text-white/40 line-through decoration-white/30'
-                : 'text-white'
+              <span className={`font-bold text-xs truncate transition-all ${hasWinner && matchup.winner !== player
+                ? 'text-slate-400 line-through decoration-slate-300'
+                : 'text-slate-900'
                 }`}>
                 {player}
               </span>
@@ -317,14 +317,14 @@ function MatchupCard({ matchup, r, i, numRounds, isActive, canInteract, onPick, 
                 value={scoreVal ?? ''}
                 onClick={e => e.stopPropagation()}
                 onChange={e => onScoreChange(r, i, scoreKey, e.target.value)}
-                className={`w-9 flex-shrink-0 bg-white/10 border text-white text-[11px] font-mono text-center py-0.5 outline-none transition-colors ${isTie ? 'border-red-400/70' : 'border-white/25 focus:border-blue-400'
+                className={`w-9 flex-shrink-0 bg-indigo-50/70 border rounded-md text-slate-900 text-[11px] font-mono text-center py-0.5 outline-none transition-colors ${isTie ? 'border-rose-400' : 'border-indigo-200 focus:border-indigo-500'
                   }`}
                 placeholder="0"
               />
             )}
 
             {showResolvedScore && (
-              <span className={`font-mono text-[11px] font-bold px-1.5 flex-shrink-0 ${canInteract ? 'mr-5' : ''} ${matchup.winner === player ? 'text-yellow-300' : 'text-white/45'}`}>
+              <span className={`font-mono text-[11px] font-bold px-1.5 flex-shrink-0 ${canInteract ? 'mr-5' : ''} ${matchup.winner === player ? 'text-amber-600' : 'text-slate-400'}`}>
                 {scoreVal}
               </span>
             )}
@@ -800,25 +800,25 @@ export default function TournamentMode({ names }) {
           </motion.div>
 
           <div className="text-center">
-            <p className="font-mono text-xs text-blue-300 uppercase tracking-widest mb-1">
+            <p className="font-mono text-xs text-indigo-600 font-semibold uppercase tracking-widest mb-1">
               {tournament.name}
             </p>
             <motion.p
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              className="font-display font-black text-3xl sm:text-4xl text-yellow-400"
+              className="font-display font-black text-3xl sm:text-4xl bg-gradient-to-r from-[#2F45FF] to-[#7C3AED] bg-clip-text text-transparent"
             >
               {tournament.champion}
             </motion.p>
-            <p className="font-mono text-xs text-white/60 mt-1.5">
+            <p className="font-sans text-xs text-slate-500 mt-1.5">
               🎉 Selamat, Juara!
             </p>
           </div>
 
           {/* Bracket summary */}
-          <div className="w-full glass border border-white/15 p-4 text-xs font-mono space-y-1.5">
-            <p className="text-yellow-300 uppercase tracking-widest text-[11px] font-bold mb-2">Ringkasan Bracket</p>
+          <div className="w-full bg-white/80 border border-white rounded-2xl p-4 text-xs font-mono space-y-1.5 shadow-sm">
+            <p className="text-indigo-700 uppercase tracking-widest text-[11px] font-bold mb-2">Ringkasan Bracket</p>
             {tournament.rounds.map((round, ri) => {
               const summary = round.filter(m => m.winner && !m.isBye).map(m => {
                 const score = m.scoreA !== null && m.scoreB !== null ? ` (${m.scoreA}-${m.scoreB})` : ''
@@ -826,8 +826,8 @@ export default function TournamentMode({ names }) {
               }).join(' | ')
               if (!summary) return null
               return (
-                <p key={ri} className="text-white/75 leading-relaxed">
-                  <span className="text-blue-300 font-bold">{roundLabel(ri, tournament.numRounds)}:</span>{' '}
+                <p key={ri} className="text-slate-700 leading-relaxed">
+                  <span className="text-indigo-600 font-bold">{roundLabel(ri, tournament.numRounds)}:</span>{' '}
                   {summary}
                 </p>
               )
@@ -840,7 +840,7 @@ export default function TournamentMode({ names }) {
             onClick={exportChampionImage}
             disabled={isExporting}
             whileTap={{ scale: 0.97 }}
-            className="flex-1 py-3 font-mono font-bold text-sm border-2 border-blue-400/70 bg-blue-500/10 text-blue-200 hover:bg-blue-500/20 transition-all uppercase disabled:opacity-50"
+            className="flex-1 py-3 rounded-full font-sans font-bold text-sm bg-slate-900 text-white hover:bg-indigo-700 transition-all shadow-sm disabled:opacity-50"
           >
             {isExporting ? '⏳ Exporting...' : '📸 Export PNG Juara'}
           </motion.button>
@@ -848,14 +848,14 @@ export default function TournamentMode({ names }) {
             onClick={exportBracketImage}
             disabled={isExporting}
             whileTap={{ scale: 0.97 }}
-            className="flex-1 py-3 font-mono font-bold text-sm border-2 border-white/25 text-white/80 hover:bg-white/10 transition-all uppercase disabled:opacity-50"
+            className="flex-1 py-3 rounded-full font-sans font-bold text-sm bg-white/85 border border-indigo-200 text-indigo-700 hover:bg-indigo-50 transition-all shadow-sm disabled:opacity-50"
           >
             {isExporting ? '⏳ Exporting...' : '🗺️ Export PNG Bracket'}
           </motion.button>
           <motion.button
             onClick={resetTournament}
             whileTap={{ scale: 0.97 }}
-            className="flex-1 py-3 font-mono font-bold text-sm border-2 border-yellow-400/70 text-yellow-300 hover:bg-yellow-400/15 transition-all uppercase"
+            className="flex-1 py-3 rounded-full font-sans font-bold text-sm bg-amber-100 border border-amber-300 text-amber-800 hover:bg-amber-200 transition-all shadow-sm"
           >
             🔄 Tournament Baru
           </motion.button>
@@ -876,14 +876,14 @@ export default function TournamentMode({ names }) {
       <div className="flex flex-col gap-4 py-4 max-w-2xl mx-auto w-full">
         {/* Tournament name input */}
         <div>
-          <label className="font-mono text-xs text-white/60 uppercase tracking-widest block mb-1.5">
+          <label className="font-sans font-semibold text-xs text-slate-600 uppercase tracking-wider block mb-1.5">
             Nama Tournament
           </label>
           <input
             type="text"
             value={draftName}
             onChange={e => setDraftName(e.target.value)}
-            className="w-full bg-white/5 border-2 border-white/20 focus:border-blue-400 hover:border-white/35 px-3.5 py-2.5 text-white font-bold text-sm outline-none transition-all"
+            className="w-full rounded-2xl bg-white/85 border-2 border-white focus:border-indigo-500 px-4 py-3 text-slate-900 font-bold text-sm outline-none transition-all shadow-sm"
             placeholder="Nama tournament..."
             maxLength={40}
           />
@@ -891,36 +891,36 @@ export default function TournamentMode({ names }) {
 
         {/* Info card */}
         {names.length >= 2 && (
-          <div className="glass border border-white/15 p-4 text-xs font-mono space-y-2">
+          <div className="bg-white/75 border border-white rounded-2xl p-4 text-xs font-sans space-y-2 shadow-sm">
             <div className="flex flex-wrap items-center gap-2 mb-1">
-              <span className="text-white font-bold">{names.length} peserta</span>
-              <span className="text-white/30">·</span>
-              <span className="text-blue-300 font-bold">{nRounds} ronde</span>
-              <span className="text-white/30">·</span>
-              <span className="text-white/65">Bracket {bSize}</span>
+              <span className="text-slate-900 font-bold">{names.length} peserta</span>
+              <span className="text-slate-300">·</span>
+              <span className="text-indigo-600 font-bold">{nRounds} ronde</span>
+              <span className="text-slate-300">·</span>
+              <span className="text-slate-600">Bracket {bSize}</span>
             </div>
             {byeCount > 0 && (
-              <p className="text-yellow-300">
+              <p className="text-amber-700 font-semibold">
                 ⚡ {byeCount} peserta dapat BYE (lolos otomatis ke ronde berikutnya)
               </p>
             )}
-            <p className="text-white/55">• Isi skor tiap pemain untuk menentukan pemenang otomatis</p>
-            <p className="text-white/55">• Atau klik nama untuk pilih pemenang manual (bisa undo ↺)</p>
-            <p className="text-white/55">• Atau klik "Randomize" untuk acak semua di ronde aktif</p>
+            <p className="text-slate-500">• Isi skor tiap pemain untuk menentukan pemenang otomatis</p>
+            <p className="text-slate-500">• Atau klik nama untuk pilih pemenang manual (bisa undo ↺)</p>
+            <p className="text-slate-500">• Atau klik "Randomize" untuk acak semua di ronde aktif</p>
           </div>
         )}
 
         <motion.button
           onClick={startTournament}
           disabled={names.length < 2}
-          whileHover={names.length >= 2 ? { scale: 1.015 } : {}}
+          whileHover={names.length >= 2 ? { scale: 1.01 } : {}}
           whileTap={names.length >= 2 ? { scale: 0.985 } : {}}
-          className={`w-full py-4 font-display font-black text-base uppercase tracking-widest border-2 transition-all ${names.length >= 2
-            ? 'border-yellow-400 bg-yellow-400/10 text-yellow-300 hover:bg-yellow-400/20 shadow-[4px_4px_0px_#FFE600] cursor-pointer'
-            : 'border-white/20 text-white/40 cursor-not-allowed'
+          className={`w-full py-4 rounded-full font-display font-black text-base uppercase tracking-wider border-2 border-slate-900 transition-all ${names.length >= 2
+            ? 'bg-[#1B4FFF] text-white shadow-[5px_5px_0px_#FFE600] cursor-pointer'
+            : 'bg-slate-200/70 text-slate-400 cursor-not-allowed'
             }`}
         >
-          {names.length < 2 ? 'Minimal 2 nama dulu di Panel Nama!' : `🏆 Mulai "${draftName}"!`}
+          {names.length < 2 ? 'Minimal 2 nama dulu di Panel Nama!' : `🍙 Mulai "${draftName}"!`}
         </motion.button>
       </div>
     )
@@ -934,10 +934,10 @@ export default function TournamentMode({ names }) {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <p className="font-display font-black text-base sm:text-lg text-white truncate">
+          <p className="font-display font-black text-base sm:text-lg text-slate-900 truncate">
             🏆 {tournament.name}
           </p>
-          <p className="font-mono text-xs text-white/60 mt-0.5">
+          <p className="font-sans text-xs text-slate-500 mt-0.5">
             {allComplete
               ? isFinalRound
                 ? 'Final selesai! Klik tombol di bawah untuk umumkan juara →'
@@ -949,13 +949,13 @@ export default function TournamentMode({ names }) {
           <button
             onClick={exportBracketImage}
             disabled={isExporting}
-            className="font-mono text-xs font-bold border border-yellow-400/60 bg-yellow-400/10 text-yellow-300 hover:bg-yellow-400/20 px-3 py-1.5 transition-all disabled:opacity-50"
+            className="rounded-full font-mono text-xs font-bold bg-[#FFE600] border-2 border-slate-900 text-slate-900 hover:bg-yellow-300 px-3.5 py-1.5 shadow-[2px_2px_0px_#0F172A] transition-all disabled:opacity-50"
           >
             {isExporting ? '⏳ Exporting...' : '📸 Export PNG'}
           </button>
           <button
             onClick={resetTournament}
-            className="font-mono text-xs border border-red-400/40 text-red-300/80 hover:text-red-300 hover:border-red-400 px-2.5 py-1.5 transition-all"
+            className="rounded-full font-mono text-xs font-bold bg-rose-100 border-2 border-slate-900 text-rose-700 hover:bg-rose-200 px-3 py-1.5 shadow-[2px_2px_0px_#0F172A] transition-all"
           >
             ✕ Reset
           </button>
@@ -979,15 +979,15 @@ export default function TournamentMode({ names }) {
               <div style={{ width: CARD_W, height: totalH, position: 'relative', flexShrink: 0 }}>
                 {/* Round label */}
                 <div
-                  className={`absolute text-center font-mono text-[10px] uppercase tracking-widest left-0 right-0 ${r === curRound ? 'text-blue-300 font-bold' :
-                    r < curRound ? 'text-yellow-300/80 font-semibold' :
-                      'text-white/40'
+                  className={`absolute text-center font-mono text-[10px] uppercase tracking-widest left-0 right-0 ${r === curRound ? 'text-indigo-700 font-bold' :
+                    r < curRound ? 'text-amber-600 font-semibold' :
+                      'text-slate-400'
                     }`}
                   style={{ top: -20 }}
                 >
                   {roundLabel(r, numRounds)}
                   {r === curRound && (
-                    <span className="ml-1 inline-block w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse align-middle" />
+                    <span className="ml-1 inline-block w-1.5 h-1.5 rounded-full bg-indigo-600 animate-pulse align-middle" />
                   )}
                 </div>
 
@@ -1034,25 +1034,25 @@ export default function TournamentMode({ names }) {
               <line
                 x1={0} y1={totalH / 2}
                 x2={CONN_W / 2} y2={totalH / 2}
-                stroke="rgba(255,255,255,0.18)" strokeWidth={1.5}
+                stroke="rgba(79, 70, 229, 0.35)" strokeWidth={1.75}
               />
             </svg>
 
             <motion.div
               animate={tournament.champion ? {
-                boxShadow: ['3px 3px 0px #FFE600', '5px 5px 0px #FFE600', '3px 3px 0px #FFE600'],
+                scale: [1, 1.02, 1],
               } : {}}
-              transition={{ duration: 1.5, repeat: Infinity }}
-              className={`border-2 p-2 flex-shrink-0 transition-all ${tournament.champion
-                ? 'border-yellow-400'
+              transition={{ duration: 1.8, repeat: Infinity }}
+              className={`rounded-2xl border-2 p-3 flex-shrink-0 transition-all shadow-sm ${tournament.champion
+                ? 'border-amber-400 bg-amber-50'
                 : allComplete && isFinalRound
-                  ? 'border-yellow-400/50 animate-pulse'
-                  : 'border-white/10 opacity-30'
+                  ? 'border-amber-400/70 bg-white/90 animate-pulse'
+                  : 'border-indigo-200/70 bg-white/60 opacity-70'
                 }`}
               style={{ width: CARD_W - 24 }}
             >
-              <p className="font-mono text-[9px] text-yellow-400/60 uppercase mb-0.5">🏆 Juara</p>
-              <p className={`font-bold text-xs truncate ${tournament.champion ? 'text-yellow-400' : 'text-white/20'
+              <p className="font-mono text-[9px] text-amber-700 font-bold uppercase mb-0.5">🏆 Juara</p>
+              <p className={`font-bold text-xs truncate ${tournament.champion ? 'text-slate-900' : 'text-slate-400'
                 }`}>
                 {tournament.champion ?? '???'}
               </p>
@@ -1073,12 +1073,12 @@ export default function TournamentMode({ names }) {
               onClick={randomizeRound}
               disabled={isAnimating}
               whileTap={{ scale: 0.96 }}
-              className={`flex-1 py-2.5 font-mono font-bold text-xs border-2 uppercase transition-all ${isAnimating
-                ? 'border-white/20 text-white/30 cursor-not-allowed'
-                : 'border-blue-400 text-blue-400 hover:bg-blue-500/10 shadow-[3px_3px_0px_#1B4FFF]'
+              className={`flex-1 py-3 rounded-full font-mono font-bold text-xs uppercase tracking-wider border-2 border-slate-900 transition-all ${isAnimating
+                ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                : 'bg-[#1B4FFF] text-white shadow-[4px_4px_0px_#FFE600]'
                 }`}
             >
-              {isAnimating ? '⏳ Randomizing...' : `🎲 Randomize ${roundLabel(curRound, numRounds)}`}
+              {isAnimating ? '⏳ Randomizing...' : `🍙 Randomize ${roundLabel(curRound, numRounds)}`}
             </motion.button>
           )}
 
@@ -1089,9 +1089,9 @@ export default function TournamentMode({ names }) {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9 }}
               onClick={advanceRound}
-              whileHover={{ scale: 1.02 }}
+              whileHover={{ scale: 1.01 }}
               whileTap={{ scale: 0.98 }}
-              className="flex-1 py-2.5 font-display font-black text-xs border-2 border-yellow-400 text-yellow-400 hover:bg-yellow-400/10 shadow-[3px_3px_0px_#FFE600] uppercase transition-all"
+              className="flex-1 py-3 rounded-full font-display font-black text-xs bg-[#FFE600] text-slate-900 border-2 border-slate-900 shadow-[4px_4px_0px_#1B4FFF] uppercase tracking-wider transition-all"
             >
               {isFinalRound ? '🏆 UMUMKAN JUARA!' : `➡️ ${roundLabel(curRound + 1, numRounds)}`}
             </motion.button>

@@ -26,15 +26,15 @@ export default function PairMode({ names, pairs, onPairsChange }) {
   )
 
   const groupColors = {
-    A: { border: 'border-blue-400/40', bg: 'bg-blue-900/20', text: 'text-blue-300', btn: 'bg-blue-600 hover:bg-blue-500' },
-    B: { border: 'border-yellow-400/40', bg: 'bg-yellow-900/10', text: 'text-yellow-300', btn: 'bg-yellow-500 hover:bg-yellow-400 text-black' },
+    A: { border: 'border-slate-900', bg: 'bg-blue-100/80 shadow-[3px_3px_0px_#1B4FFF]', text: 'text-[#1B4FFF]' },
+    B: { border: 'border-slate-900', bg: 'bg-yellow-100/85 shadow-[3px_3px_0px_#FFE600]', text: 'text-slate-900' },
   }
 
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-2 mb-1">
-        <span className="font-display font-bold text-sm text-white/70 uppercase tracking-widest">Setup Pasangan</span>
-        <div className="flex-1 h-px bg-white/10" />
+        <span className="font-display font-extrabold text-sm text-slate-900 tracking-tight">Setup Pasangan</span>
+        <div className="flex-1 h-0.5 bg-slate-900/10" />
       </div>
 
       {/* Group A & B */}
@@ -55,13 +55,13 @@ export default function PairMode({ names, pairs, onPairsChange }) {
                 setDragOver(null)
               }}
               className={`
-                border-2 ${c.border} ${c.bg} p-3 min-h-[120px] transition-all
-                ${dragOver === group ? 'scale-105 brightness-125' : ''}
+                rounded-2xl border-2 ${c.border} ${c.bg} p-3.5 min-h-[120px] transition-all
+                ${dragOver === group ? 'scale-[1.02] ring-2 ring-[#1B4FFF]' : ''}
               `}
             >
-              <div className={`font-display font-bold text-sm uppercase tracking-wide mb-2 ${c.text}`}>
+              <div className={`font-display font-extrabold text-sm tracking-tight mb-2 ${c.text}`}>
                 Kelompok {group}
-                <span className="text-white/30 font-mono font-normal text-xs ml-2">({members.length})</span>
+                <span className="text-slate-500 font-mono font-normal text-xs ml-2">({members.length})</span>
               </div>
               <div className="flex flex-wrap gap-1.5">
                 <AnimatePresence>
@@ -72,18 +72,18 @@ export default function PairMode({ names, pairs, onPairsChange }) {
                       initial={{ scale: 0, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
                       exit={{ scale: 0, opacity: 0 }}
-                      className="flex items-center gap-1 text-xs font-mono bg-white/10 border border-white/15 px-2 py-0.5"
+                      className="flex items-center gap-1.5 text-xs font-sans font-semibold bg-white border-2 border-slate-900 rounded-full px-2.5 py-0.5 shadow-[1.5px_1.5px_0px_#0F172A]"
                     >
-                      <span className="text-white">{name}</span>
+                      <span className="text-slate-900">{name}</span>
                       <button
                         onClick={() => removeFromGroup(group, name)}
-                        className="text-white/30 hover:text-red-400 text-xs ml-0.5"
+                        className="text-slate-400 hover:text-rose-600 text-xs font-bold"
                       >×</button>
                     </motion.div>
                   ))}
                 </AnimatePresence>
                 {members.length === 0 && (
-                  <p className="text-white/45 text-xs font-mono italic">
+                  <p className="text-slate-500 text-xs font-mono italic">
                     Drag nama ke sini atau klik A / B
                   </p>
                 )}
@@ -95,9 +95,9 @@ export default function PairMode({ names, pairs, onPairsChange }) {
 
       {/* Unassigned names */}
       {unassigned.length > 0 && (
-        <div className="border-t border-white/10 pt-3">
-          <p className="text-white/40 text-xs font-mono mb-2">Nama belum ditetapkan — klik untuk masukkan kelompok:</p>
-          <div className="flex flex-wrap gap-2">
+        <div className="border-t-2 border-slate-900/10 pt-3">
+          <p className="text-slate-600 text-xs font-mono font-semibold mb-2">Nama belum ditetapkan — klik untuk masukkan kelompok:</p>
+          <div className="flex flex-wrap gap-1.5">
             {unassigned.map(name => (
               <motion.div
                 key={name}
@@ -108,17 +108,17 @@ export default function PairMode({ names, pairs, onPairsChange }) {
                 animate={{ opacity: 1, y: 0 }}
                 className="cursor-grab active:cursor-grabbing"
               >
-                <div className="group flex items-center border border-white/20 bg-white/5 text-white text-xs font-mono px-2 py-1 gap-1">
-                  <span className="text-white/60 group-hover:text-white transition-colors">{name}</span>
-                  <div className="flex gap-1 ml-1">
+                <div className="group flex items-center rounded-full border-2 border-slate-900 bg-white text-slate-900 text-xs font-sans font-semibold px-2.5 py-1 gap-1.5 shadow-[2px_2px_0px_#1B4FFF]">
+                  <span>{name}</span>
+                  <div className="flex gap-1 ml-0.5">
                     <button
                       onClick={() => addToPairGroup('A', name)}
-                      className="text-blue-400 hover:bg-blue-400 hover:text-white px-1 transition-all text-xs border border-blue-400/40 hover:border-blue-400"
+                      className="text-white bg-[#1B4FFF] hover:bg-blue-700 border border-slate-900 rounded-full px-1.5 py-0.5 transition-all text-[10px] font-bold"
                       title="Masukkan ke Kelompok A"
                     >A</button>
                     <button
                       onClick={() => addToPairGroup('B', name)}
-                      className="text-yellow-400 hover:bg-yellow-400 hover:text-black px-1 transition-all text-xs border border-yellow-400/40 hover:border-yellow-400"
+                      className="text-slate-900 bg-[#FFE600] hover:bg-yellow-300 border border-slate-900 rounded-full px-1.5 py-0.5 transition-all text-[10px] font-bold"
                       title="Masukkan ke Kelompok B"
                     >B</button>
                   </div>
@@ -133,19 +133,18 @@ export default function PairMode({ names, pairs, onPairsChange }) {
       {names.length > 0 && (
         <motion.button
           id="auto-assign-pair-btn"
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.97 }}
+          whileHover={{ scale: 1.01 }}
+          whileTap={{ scale: 0.98 }}
           onClick={() => {
-            // Auto-split names evenly into A and B
             const half = Math.ceil(names.length / 2)
             onPairsChange({
               groupA: names.slice(0, half),
               groupB: names.slice(half),
             })
           }}
-          className="text-xs font-mono border border-white/20 hover:border-blue-400 text-white/50 hover:text-blue-400 py-2 transition-all"
+          className="brute-btn bg-[#FFE600] text-slate-900 text-xs py-2"
         >
-          ⚡ AUTO SPLIT (bagi rata ke A & B)
+          ⚡ AUTO SPLIT (Bagi rata ke A &amp; B)
         </motion.button>
       )}
     </div>
