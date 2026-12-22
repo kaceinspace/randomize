@@ -272,10 +272,33 @@ export default function App() {
         </div>
 
         {/* Footer */}
-        <footer className="text-center pt-1 pb-2">
-          <p className="font-mono text-xs text-slate-600 font-semibold">
-            🍙 RandoMizen — Blue × Yellow Glass-Brutalism Studio · Export PNG HD
-          </p>
+        <footer className="pt-2 pb-3">
+          <div className="glass px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <p className="font-mono text-xs text-slate-800 font-bold">
+              © {new Date().getFullYear()} RandoMizen · Made with ❤️ by{' '}
+              <span className="text-[#1B4FFF]">Kace</span>
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                href="https://instagram.com/kangcandra_"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-mono text-xs font-bold bg-[#FFE600] text-slate-900 border-2 border-slate-900 rounded-full px-3 py-1 shadow-[2px_2px_0px_#0F172A] hover:bg-yellow-300 transition-all"
+              >
+                <span>📸</span>
+                <span>@kangcandra_</span>
+              </a>
+              <a
+                href="https://github.com/kaceinspace"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-mono text-xs font-bold bg-[#1B4FFF] text-white border-2 border-slate-900 rounded-full px-3 py-1 shadow-[2px_2px_0px_#FFE600] hover:bg-blue-700 transition-all"
+              >
+                <span>🐙</span>
+                <span>kaceinspace</span>
+              </a>
+            </div>
+          </div>
         </footer>
       </div>
 
