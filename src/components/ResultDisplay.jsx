@@ -1,5 +1,6 @@
 import { motion, AnimatePresence } from 'framer-motion'
 import { useState, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { useStore } from '../store'
 import { playSpinStart, playTick, playWin } from '../utils/sounds'
 import { fireConfetti } from '../utils/confetti'
@@ -1012,14 +1013,16 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
       </AnimatePresence>
 
       {/* Presentation / Fullscreen Overlay for all modes */}
-      <AnimatePresence>
-        {isMaximized && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.96 }}
-            className="fixed inset-0 z-50 bg-[#EAF0FF]/95 backdrop-blur-2xl flex flex-col items-center justify-center p-5 sm:p-8 overflow-y-auto"
-          >
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {isMaximized && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                className="fixed inset-0 z-[120] bg-[#EAF0FF]/95 backdrop-blur-2xl flex flex-col items-center justify-center p-5 sm:p-8 overflow-y-auto"
+              >
             <button
               onClick={() => setIsMaximized(false)}
               className="fixed top-5 right-5 z-30 w-11 h-11 rounded-full bg-[#FFE600] border-2 border-slate-900 text-slate-900 text-2xl font-bold flex items-center justify-center shadow-[3px_3px_0px_#0F172A] hover:scale-105 transition-transform"
@@ -1135,8 +1138,10 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
               </div>
             </div>
           </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
     </div>
   )
 }

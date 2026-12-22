@@ -1,5 +1,6 @@
 import { motion, AnimatePresence } from 'framer-motion'
 import { useState, useCallback, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { useStore } from '../store'
 import { playPop, playChampion, playSpinStart } from '../utils/sounds'
 import { fireConfetti, fireChampionConfetti } from '../utils/confetti'
@@ -261,7 +262,7 @@ function MatchupCard({ matchup, r, i, numRounds, isActive, canInteract, onPick, 
 
   return (
     <div
-      className={`relative absolute rounded-xl border-2 flex flex-col divide-y overflow-hidden transition-all ${hasWinner
+      className={`absolute rounded-xl border-2 flex flex-col divide-y overflow-hidden transition-all ${hasWinner
         ? 'border-slate-900 divide-slate-900/15 bg-white shadow-[3px_3px_0px_#FFE600]'
         : isActive
           ? 'border-slate-900 divide-slate-900/15 bg-white shadow-[3px_3px_0px_#1B4FFF]'
@@ -642,18 +643,28 @@ function buildChampionExportNode(tournament) {
 
   const summaryRows = tournament.rounds
     .map((round, ri) => {
-      const matches = round
-        .filter((m) => m.winner && !m.isBye)
+      const realMatches = round.filter((m) => m.winner && !m.isBye)
+      if (realMatches.length === 0) return ''
+      const pills = realMatches
         .map((m) => {
           const score = m.scoreA !== null && m.scoreB !== null ? ` (${m.scoreA}-${m.scoreB})` : ''
-          return `${escapeHtml(m.a)} vs ${escapeHtml(m.b)}${score} → <strong style="color:#1B4FFF;">${escapeHtml(m.winner)}</strong>`
+          const isAWin = m.winner === m.a
+          return `
+            <div style="background:#FFFFFF;border:1.5px solid #0F172A;border-radius:10px;padding:6px 10px;font-size:12px;line-height:1.35;">
+              <span style="color:${isAWin ? '#1B4FFF' : '#64748B'};font-weight:${isAWin ? '800' : '500'};">${isAWin ? '★ ' : ''}${escapeHtml(m.a)}</span>
+              <span style="color:#94A3B8;margin:0 4px;font-size:10px;">vs</span>
+              <span style="color:${!isAWin ? '#1B4FFF' : '#64748B'};font-weight:${!isAWin ? '800' : '500'};">${!isAWin ? '★ ' : ''}${escapeHtml(m.b)}</span>
+              ${score ? `<span style="font-family:'Space Mono',monospace;font-size:11px;color:#0F172A;font-weight:700;margin-left:4px;">${score}</span>` : ''}
+            </div>
+          `
         })
-        .join(' &nbsp;|&nbsp; ')
-      if (!matches) return ''
+        .join('')
       return `
-        <div style="padding:8px 0;border-bottom:1px solid rgba(15,23,42,0.1);font-size:13px;line-height:1.5;color:#0F172A;">
-          <span style="font-family:'Space Mono',monospace;font-size:11px;font-weight:700;color:#1B4FFF;margin-right:8px;">${roundLabel(ri, tournament.numRounds)}:</span>
-          ${matches}
+        <div style="padding:10px 0;border-bottom:1.5px dashed rgba(15,23,42,0.12);">
+          <div style="font-family:'Space Mono',monospace;font-size:11px;font-weight:700;color:#1B4FFF;margin-bottom:6px;">${roundLabel(ri, tournament.numRounds)} (${realMatches.length} Match)</div>
+          <div style="display:grid;grid-template-columns:repeat(2, 1fr);gap:8px;">
+            ${pills}
+          </div>
         </div>
       `
     })
@@ -888,60 +899,146 @@ export default function TournamentMode({ names }) {
   // CHAMPION SCREEN
   // ─────────────────────────────────────────────────────────────────────────
   if (tournament?.champion) {
+    // Trace the champion's path through each round
+    const championPath = tournament.rounds
+      .map((round, ri) => {
+        const match = round.find((m) => m.winner === tournament.champion && !m.isBye)
+        if (!match) return null
+        const opponent = match.a === tournament.champion ? match.b : match.a
+        const score = match.scoreA !== null && match.scoreB !== null ? `${match.scoreA}-${match.scoreB}` : null
+        return { round: roundLabel(ri, tournament.numRounds), opponent, score }
+      })
+      .filter(Boolean)
+
     return (
       <div className="flex flex-col items-center gap-5 py-4">
-        <div className="flex flex-col items-center gap-4 py-3 px-2 w-full max-w-2xl">
+        {/* Champion Hero Card */}
+        <div className="w-full max-w-3xl bg-gradient-to-br from-blue-50 via-white to-yellow-50 border-2 border-slate-900 rounded-3xl p-6 sm:p-8 text-center shadow-[6px_6px_0px_#1B4FFF]">
           <motion.div
             initial={{ scale: 0, rotate: -20 }}
             animate={{ scale: 1, rotate: 0 }}
             transition={{ type: 'spring', stiffness: 220, damping: 10 }}
-            className="text-6xl"
+            className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-[#FFE600] border-2 border-slate-900 shadow-[3px_3px_0px_#0F172A] text-4xl mb-3"
           >
             🏆
           </motion.div>
 
-          <div className="text-center">
-            <p className="font-mono text-xs text-indigo-600 font-semibold uppercase tracking-widest mb-1">
-              {tournament.name}
-            </p>
-            <motion.p
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-              className="font-display font-black text-3xl sm:text-4xl bg-gradient-to-r from-[#2F45FF] to-[#7C3AED] bg-clip-text text-transparent"
-            >
+          <p className="font-mono text-xs text-[#1B4FFF] font-bold uppercase tracking-widest mb-2">
+            🍙 {tournament.name}
+          </p>
+
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.25 }}
+            className="inline-block bg-[#FFE600] border-2 border-slate-900 rounded-2xl px-6 py-3 shadow-[5px_5px_0px_#1B4FFF]"
+          >
+            <span className="font-display font-black text-3xl sm:text-5xl text-slate-900 break-words">
               {tournament.champion}
-            </motion.p>
-            <p className="font-sans text-xs text-slate-500 mt-1.5">
-              🎉 Selamat, Juara!
-            </p>
+            </span>
+          </motion.div>
+
+          <p className="font-mono text-xs text-slate-600 font-semibold mt-3">
+            🎉 Selamat kepada Sang Juara!
+          </p>
+
+          {/* Champion's Path */}
+          {championPath.length > 0 && (
+            <div className="mt-5 pt-4 border-t-2 border-slate-900/10 flex flex-wrap items-center justify-center gap-2">
+              <span className="font-mono text-[11px] font-bold text-slate-500 uppercase mr-1">
+                Perjalanan:
+              </span>
+              {championPath.map((step, idx) => (
+                <div
+                  key={idx}
+                  className="inline-flex items-center gap-1.5 bg-white border-2 border-slate-900 rounded-full px-3 py-1 text-xs shadow-[2px_2px_0px_#1B4FFF]"
+                >
+                  <span className="font-mono font-bold text-[#1B4FFF]">{step.round}</span>
+                  <span className="text-slate-400">vs</span>
+                  <span className="font-semibold text-slate-800">{step.opponent}</span>
+                  {step.score && (
+                    <span className="font-mono font-bold text-[11px] text-amber-700">({step.score})</span>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Structured Round-by-Round Matchup Summary */}
+        <div className="w-full max-w-3xl bg-white/90 border-2 border-slate-900 rounded-3xl p-4 sm:p-5 shadow-[5px_5px_0px_#FFE600]">
+          <div className="flex items-center justify-between mb-3 pb-2 border-b-2 border-slate-900/10">
+            <span className="font-mono text-xs font-extrabold text-slate-900 uppercase tracking-wider">
+              📋 Ringkasan Pertandingan per Ronde
+            </span>
+            <span className="font-mono text-[11px] text-slate-500">
+              {tournament.numRounds} Ronde
+            </span>
           </div>
 
-          {/* Bracket summary */}
-          <div className="w-full bg-white/80 border border-white rounded-2xl p-4 text-xs font-mono space-y-1.5 shadow-sm">
-            <p className="text-indigo-700 uppercase tracking-widest text-[11px] font-bold mb-2">Ringkasan Bracket</p>
-            {tournament.rounds.map((round, ri) => {
-              const summary = round.filter(m => m.winner && !m.isBye).map(m => {
-                const score = m.scoreA !== null && m.scoreB !== null ? ` (${m.scoreA}-${m.scoreB})` : ''
-                return `${m.a} vs ${m.b}${score} → ${m.winner}`
-              }).join(' | ')
-              if (!summary) return null
+          <div className="space-y-4 max-h-[360px] overflow-y-auto pr-1">
+            {[...tournament.rounds].reverse().map((round, revIdx) => {
+              const ri = tournament.rounds.length - 1 - revIdx
+              const realMatches = round.filter((m) => m.winner && !m.isBye)
+              if (realMatches.length === 0) return null
+
               return (
-                <p key={ri} className="text-slate-700 leading-relaxed">
-                  <span className="text-indigo-600 font-bold">{roundLabel(ri, tournament.numRounds)}:</span>{' '}
-                  {summary}
-                </p>
+                <div key={ri} className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#1B4FFF] text-white border border-slate-900">
+                      {roundLabel(ri, tournament.numRounds)}
+                    </span>
+                    <span className="font-mono text-[11px] text-slate-500">
+                      {realMatches.length} pertandingan
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                    {realMatches.map((m, mi) => {
+                      const isAWin = m.winner === m.a
+                      const hasScore = m.scoreA !== null && m.scoreB !== null
+                      return (
+                        <div
+                          key={mi}
+                          className="bg-blue-50/70 border-2 border-slate-900/80 rounded-xl px-3 py-2 text-xs flex flex-col gap-1"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className={`truncate ${isAWin ? 'font-extrabold text-[#1B4FFF]' : 'text-slate-500 line-through'}`}>
+                              {isAWin ? '★ ' : ''}{m.a}
+                            </span>
+                            {hasScore && (
+                              <span className={`font-mono font-bold ${isAWin ? 'text-[#1B4FFF]' : 'text-slate-400'}`}>
+                                {m.scoreA}
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className={`truncate ${!isAWin ? 'font-extrabold text-[#1B4FFF]' : 'text-slate-500 line-through'}`}>
+                              {!isAWin ? '★ ' : ''}{m.b}
+                            </span>
+                            {hasScore && (
+                              <span className={`font-mono font-bold ${!isAWin ? 'text-[#1B4FFF]' : 'text-slate-400'}`}>
+                                {m.scoreB}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
               )
             })}
           </div>
         </div>
 
-        <div className="w-full max-w-2xl flex flex-col sm:flex-row flex-wrap gap-2.5 sm:gap-3">
+        {/* Action Buttons */}
+        <div className="w-full max-w-3xl flex flex-col sm:flex-row flex-wrap gap-2.5 sm:gap-3">
           <motion.button
             onClick={exportChampionImage}
             disabled={isExporting}
             whileTap={{ scale: 0.97 }}
-            className="flex-1 py-3 rounded-full font-sans font-bold text-sm bg-slate-900 text-white hover:bg-indigo-700 transition-all shadow-sm disabled:opacity-50"
+            className="flex-1 py-3.5 rounded-full font-mono font-bold text-xs sm:text-sm bg-[#1B4FFF] text-white border-2 border-slate-900 shadow-[4px_4px_0px_#FFE600] hover:bg-blue-700 transition-all disabled:opacity-50"
           >
             {isExporting ? '⏳ Exporting...' : '📸 Export PNG Juara'}
           </motion.button>
@@ -949,14 +1046,14 @@ export default function TournamentMode({ names }) {
             onClick={exportBracketImage}
             disabled={isExporting}
             whileTap={{ scale: 0.97 }}
-            className="flex-1 py-3 rounded-full font-sans font-bold text-sm bg-white/85 border border-indigo-200 text-indigo-700 hover:bg-indigo-50 transition-all shadow-sm disabled:opacity-50"
+            className="flex-1 py-3.5 rounded-full font-mono font-bold text-xs sm:text-sm bg-white text-slate-900 border-2 border-slate-900 shadow-[4px_4px_0px_#1B4FFF] hover:bg-blue-50 transition-all disabled:opacity-50"
           >
             {isExporting ? '⏳ Exporting...' : '🗺️ Export PNG Bracket'}
           </motion.button>
           <motion.button
             onClick={resetTournament}
             whileTap={{ scale: 0.97 }}
-            className="flex-1 py-3 rounded-full font-sans font-bold text-sm bg-amber-100 border border-amber-300 text-amber-800 hover:bg-amber-200 transition-all shadow-sm"
+            className="flex-1 py-3.5 rounded-full font-mono font-bold text-xs sm:text-sm bg-[#FFE600] text-slate-900 border-2 border-slate-900 shadow-[4px_4px_0px_#0F172A] hover:bg-yellow-300 transition-all"
           >
             🔄 Tournament Baru
           </motion.button>
@@ -1047,11 +1144,11 @@ export default function TournamentMode({ names }) {
   // ─────────────────────────────────────────────────────────────────────────
   // BRACKET VIEW
   // ─────────────────────────────────────────────────────────────────────────
-  return (
+  const bracketContent = (
     <div
       className={
         isFullscreen
-          ? 'fixed inset-0 z-50 bg-[#EAF0FF] p-4 sm:p-8 flex flex-col gap-4 overflow-y-auto'
+          ? 'fixed inset-0 z-[120] bg-[#EAF0FF] p-4 sm:p-6 md:p-8 flex flex-col gap-4 overflow-y-auto'
           : 'flex flex-col gap-4'
       }
     >
@@ -1247,4 +1344,6 @@ export default function TournamentMode({ names }) {
       </div>
     </div>
   )
+
+  return isFullscreen ? createPortal(bracketContent, document.body) : bracketContent
 }
