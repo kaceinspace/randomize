@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from 'framer-motion'
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useRef } from 'react'
 import { useStore } from '../store'
 import { playPop, playChampion, playSpinStart } from '../utils/sounds'
 import { fireConfetti, fireChampionConfetti } from '../utils/confetti'
@@ -689,7 +689,9 @@ export default function TournamentMode({ names }) {
   const { tournament, setTournament, showToast } = useStore()
   const [isAnimating, setIsAnimating] = useState(false)
   const [isExporting, setIsExporting] = useState(false)
+  const [isFullscreen, setIsFullscreen] = useState(false)
   const [draftName, setDraftName] = useState('Turnamen 2026')
+  const jsonInputRef = useRef(null)
 
   // ── Derived state ──
   const curRound = tournament?.currentRound ?? 0
@@ -849,6 +851,39 @@ export default function TournamentMode({ names }) {
     showToast('🔀 Seeding bracket diacak ulang!', 'info')
   }
 
+  const exportTournamentJson = () => {
+    if (!tournament) return
+    const blob = new Blob([JSON.stringify(tournament, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `${tournament.name.replace(/\s+/g, '_')}_progress.json`
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+    showToast('💾 File progress turnamen (.JSON) disimpan!', 'success')
+  }
+
+  const importTournamentJson = (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = (ev) => {
+      try {
+        const parsed = JSON.parse(String(ev.target?.result || '{}'))
+        if (!parsed || !Array.isArray(parsed.rounds) || typeof parsed.numRounds !== 'number') {
+          showToast('Format file JSON turnamen tidak valid', 'error')
+          return
+        }
+        setTournament(parsed)
+        showToast(`📂 Turnamen "${parsed.name || 'Loaded'}" berhasil dimuat!`, 'success')
+      } catch {
+        showToast('Gagal membaca file JSON', 'error')
+      }
+    }
+    reader.readAsText(file)
+    e.target.value = ''
+  }
+
   // ─────────────────────────────────────────────────────────────────────────
   // CHAMPION SCREEN
   // ─────────────────────────────────────────────────────────────────────────
@@ -976,18 +1011,35 @@ export default function TournamentMode({ names }) {
           </div>
         )}
 
-        <motion.button
-          onClick={startTournament}
-          disabled={names.length < 2}
-          whileHover={names.length >= 2 ? { scale: 1.01 } : {}}
-          whileTap={names.length >= 2 ? { scale: 0.985 } : {}}
-          className={`w-full py-4 rounded-full font-display font-black text-base uppercase tracking-wider border-2 border-slate-900 transition-all ${names.length >= 2
-            ? 'bg-[#1B4FFF] text-white shadow-[5px_5px_0px_#FFE600] cursor-pointer'
-            : 'bg-slate-200/70 text-slate-400 cursor-not-allowed'
-            }`}
-        >
-          {names.length < 2 ? 'Minimal 2 nama dulu di Panel Nama!' : `🍙 Mulai "${draftName}"!`}
-        </motion.button>
+        <div className="flex flex-col sm:flex-row gap-2.5">
+          <motion.button
+            onClick={startTournament}
+            disabled={names.length < 2}
+            whileHover={names.length >= 2 ? { scale: 1.01 } : {}}
+            whileTap={names.length >= 2 ? { scale: 0.985 } : {}}
+            className={`flex-1 py-4 rounded-full font-display font-black text-base uppercase tracking-wider border-2 border-slate-900 transition-all ${names.length >= 2
+              ? 'bg-[#1B4FFF] text-white shadow-[5px_5px_0px_#FFE600] cursor-pointer'
+              : 'bg-slate-200/70 text-slate-400 cursor-not-allowed'
+              }`}
+          >
+            {names.length < 2 ? 'Minimal 2 nama dulu di Panel Nama!' : `🍙 Mulai "${draftName}"!`}
+          </motion.button>
+
+          <input
+            ref={jsonInputRef}
+            type="file"
+            accept=".json,application/json"
+            onChange={importTournamentJson}
+            className="hidden"
+          />
+          <motion.button
+            onClick={() => jsonInputRef.current?.click()}
+            whileTap={{ scale: 0.97 }}
+            className="py-4 px-5 rounded-full font-mono font-bold text-xs uppercase bg-white border-2 border-slate-900 text-slate-900 hover:bg-[#FFE600] shadow-[4px_4px_0px_#1B4FFF] transition-all whitespace-nowrap"
+          >
+            📂 Muat .JSON
+          </motion.button>
+        </div>
       </div>
     )
   }
@@ -996,7 +1048,13 @@ export default function TournamentMode({ names }) {
   // BRACKET VIEW
   // ─────────────────────────────────────────────────────────────────────────
   return (
-    <div className="flex flex-col gap-4">
+    <div
+      className={
+        isFullscreen
+          ? 'fixed inset-0 z-50 bg-[#EAF0FF] p-4 sm:p-8 flex flex-col gap-4 overflow-y-auto'
+          : 'flex flex-col gap-4'
+      }
+    >
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
@@ -1012,6 +1070,12 @@ export default function TournamentMode({ names }) {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
+          <button
+            onClick={() => setIsFullscreen((v) => !v)}
+            className="rounded-full font-mono text-xs font-bold bg-blue-50 border-2 border-slate-900 text-[#1B4FFF] hover:bg-blue-100 px-3 py-1.5 shadow-[2px_2px_0px_#0F172A] transition-all"
+          >
+            {isFullscreen ? '✕ Tutup Layar Penuh' : '⤢ Fullscreen'}
+          </button>
           {curRound === 0 && names.length >= 2 && (
             <button
               onClick={reshuffleBracket}
@@ -1022,6 +1086,13 @@ export default function TournamentMode({ names }) {
               🔀 Acak Ulang
             </button>
           )}
+          <button
+            onClick={exportTournamentJson}
+            title="Simpan progress turnamen ke file JSON"
+            className="rounded-full font-mono text-xs font-bold bg-white border-2 border-slate-900 text-slate-900 hover:bg-blue-50 px-3 py-1.5 shadow-[2px_2px_0px_#1B4FFF] transition-all"
+          >
+            💾 .JSON
+          </button>
           <button
             onClick={exportBracketImage}
             disabled={isExporting}

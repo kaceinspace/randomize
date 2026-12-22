@@ -669,13 +669,13 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
             </motion.button>
           )}
 
-          {mode === 'spinner' && (
+          {(mode === 'spinner' || result) && (
             <motion.button
               onClick={() => setIsMaximized(true)}
               whileTap={{ scale: 0.92 }}
               className="text-xs font-mono font-bold rounded-full bg-blue-50 border-2 border-slate-900 text-[#1B4FFF] hover:bg-blue-100 px-3.5 py-1.5 shadow-[2px_2px_0px_#0F172A] transition-all"
             >
-              ⤢ Maximize
+              ⤢ Fullscreen
             </motion.button>
           )}
 
@@ -1011,58 +1011,106 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
         )}
       </AnimatePresence>
 
-      {/* Maximize Overlay for Spinner */}
+      {/* Presentation / Fullscreen Overlay for all modes */}
       <AnimatePresence>
-        {mode === 'spinner' && isMaximized && (
+        {isMaximized && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
+            initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
-            className="fixed inset-0 z-50 bg-[#EEF2FF]/95 backdrop-blur-2xl flex flex-col items-center justify-center p-6 sm:p-8"
+            exit={{ opacity: 0, scale: 0.96 }}
+            className="fixed inset-0 z-50 bg-[#EAF0FF]/95 backdrop-blur-2xl flex flex-col items-center justify-center p-5 sm:p-8 overflow-y-auto"
           >
             <button
               onClick={() => setIsMaximized(false)}
-              className="absolute top-6 right-6 w-11 h-11 rounded-full bg-white border border-indigo-100 text-slate-600 hover:text-slate-900 text-2xl flex items-center justify-center shadow-md hover:scale-105 transition-transform"
+              className="fixed top-5 right-5 z-30 w-11 h-11 rounded-full bg-[#FFE600] border-2 border-slate-900 text-slate-900 text-2xl font-bold flex items-center justify-center shadow-[3px_3px_0px_#0F172A] hover:scale-105 transition-transform"
               aria-label="Tutup mode layar penuh"
             >
               ×
             </button>
 
-            <div className="flex-1 w-full flex flex-col items-center justify-center max-w-3xl gap-5">
-              <div className="hidden sm:flex w-full justify-center">
-                <SpinnerWheel names={names} rotationDeg={rotationDeg} maxSize={400} />
-              </div>
-              <div className="sm:hidden flex w-full justify-center px-4">
-                <SpinnerWheel names={names} rotationDeg={rotationDeg} maxSize={280} />
+            <div className="w-full max-w-4xl flex flex-col items-center justify-center gap-6 my-auto">
+              <div className="inline-flex items-center gap-2 bg-white border-2 border-slate-900 rounded-full px-4 py-1.5 shadow-[3px_3px_0px_#1B4FFF] font-mono text-xs font-bold text-slate-900 uppercase">
+                <span>{modeLabels[mode]?.emoji}</span>
+                <span>{modeLabels[mode]?.title}</span>
               </div>
 
-              <div className="min-h-[72px] flex items-center justify-center w-full">
-                {result && !isSpinning ? (
-                  <motion.div
-                    initial={{ opacity: 0, y: 16, scale: 0.7 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    className="font-display font-black text-4xl sm:text-6xl bg-gradient-to-r from-[#2F45FF] to-[#7C3AED] bg-clip-text text-transparent text-center"
-                  >
-                    🎉 {result.value} 🎉
-                  </motion.div>
-                ) : null}
-              </div>
+              {mode === 'spinner' ? (
+                <>
+                  <div className="hidden sm:flex w-full justify-center">
+                    <SpinnerWheel names={names} rotationDeg={rotationDeg} maxSize={390} />
+                  </div>
+                  <div className="sm:hidden flex w-full justify-center px-4">
+                    <SpinnerWheel names={names} rotationDeg={rotationDeg} maxSize={270} />
+                  </div>
+                  {result && !isSpinning && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 16, scale: 0.7 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      className="font-display font-black text-4xl sm:text-6xl text-slate-900 bg-[#FFE600] border-2 border-slate-900 rounded-full px-8 py-3 shadow-[6px_6px_0px_#1B4FFF] text-center"
+                    >
+                      🍙 {result.value} 🎉
+                    </motion.div>
+                  )}
+                </>
+              ) : result?.type === 'single' ? (
+                <div className="w-full max-w-2xl bg-white border-3 border-slate-900 rounded-3xl p-8 sm:p-12 text-center shadow-[8px_8px_0px_#FFE600]">
+                  <div className="font-display font-black text-5xl sm:text-7xl text-[#1B4FFF] break-words">
+                    {isSpinning ? '???' : result.value}
+                  </div>
+                </div>
+              ) : result?.type === 'list' ? (
+                <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[55vh] overflow-y-auto p-1">
+                  {result.values.map((name, i) => (
+                    <ResultCard key={`fs-${name}-${i}`} name={name} index={i} delay={i * 0.04} />
+                  ))}
+                </div>
+              ) : result?.type === 'pairs' ? (
+                <div className="w-full max-w-2xl flex flex-col gap-2.5 max-h-[55vh] overflow-y-auto p-1">
+                  {result.values.map(([a, b], i) => (
+                    <div key={`fs-pair-${i}`} className="grid grid-cols-[1fr_auto_1fr] gap-3 items-center">
+                      <div className="glass-blue p-3 text-center font-bold text-slate-900">{a}</div>
+                      <div className="font-mono text-[#1B4FFF] font-black text-xl">↔</div>
+                      <div className="glass-yellow p-3 text-center font-bold text-slate-900">{b}</div>
+                    </div>
+                  ))}
+                </div>
+              ) : result?.type === 'teams' ? (
+                <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[55vh] overflow-y-auto p-1">
+                  {result.values.map((team, i) => (
+                    <div
+                      key={`fs-team-${i}`}
+                      className={`rounded-2xl border-2 border-slate-900 p-4 ${
+                        i % 2 === 0 ? 'bg-blue-50 shadow-[4px_4px_0px_#1B4FFF]' : 'bg-yellow-50 shadow-[4px_4px_0px_#FFE600]'
+                      }`}
+                    >
+                      <div className="font-display font-extrabold text-base text-slate-900 mb-2 pb-1 border-b border-slate-900/15">
+                        {teamNames[i] || `Tim ${i + 1}`} ({team.length})
+                      </div>
+                      <div className="space-y-1 text-sm font-semibold text-slate-800">
+                        {team.map((n, j) => (
+                          <div key={n}>{j + 1}. {n}</div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
 
-              <div className="w-full max-w-md flex flex-col gap-3 relative z-20">
+              <div className="w-full max-w-md flex flex-col gap-3">
                 <motion.button
                   onClick={doRandom}
                   disabled={!canRandom() || isSpinning}
                   whileHover={canRandom() && !isSpinning ? { scale: 1.02 } : {}}
                   whileTap={canRandom() && !isSpinning ? { scale: 0.98 } : {}}
                   className={`
-                    w-full py-4 rounded-full font-display font-extrabold text-xl uppercase tracking-wider transition-all
+                    w-full py-4 rounded-full font-display font-black text-xl uppercase tracking-wider border-2 border-slate-900 transition-all
                     ${canRandom() && !isSpinning
-                      ? 'bg-gradient-to-r from-[#2F45FF] to-[#7C3AED] text-white shadow-[0_14px_28px_-6px_rgba(47,69,255,0.45)]'
+                      ? 'bg-[#1B4FFF] text-white shadow-[6px_6px_0px_#FFE600]'
                       : 'bg-slate-200 text-slate-400 cursor-not-allowed'
                     }
                   `}
                 >
-                  {isSpinning ? 'SPINNING...' : '✨ RANDOMIZE!'}
+                  {isSpinning ? 'SPINNING...' : '🍙 RANDOMIZE!'}
                 </motion.button>
 
                 {result && !isSpinning && (
@@ -1070,16 +1118,18 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
                     <button
                       onClick={handleExportPng}
                       disabled={isExporting}
-                      className="flex-1 py-3 rounded-full font-sans font-bold text-sm bg-slate-900 text-white hover:bg-indigo-700 transition-all"
+                      className="flex-1 py-3 rounded-full font-mono font-bold text-xs bg-[#FFE600] text-slate-900 border-2 border-slate-900 shadow-[3px_3px_0px_#0F172A] hover:bg-yellow-300 transition-all uppercase"
                     >
                       {isExporting ? '⏳ Exporting...' : '📸 Export PNG'}
                     </button>
-                    <button
-                      onClick={deleteResult}
-                      className="flex-1 py-3 rounded-full font-sans font-bold text-sm bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition-all"
-                    >
-                      🗑️ Hapus "{result.value}"
-                    </button>
+                    {(result.type === 'single' || result.type === 'list') && (
+                      <button
+                        onClick={deleteResult}
+                        className="flex-1 py-3 rounded-full font-mono font-bold text-xs bg-rose-100 text-rose-700 border-2 border-slate-900 shadow-[3px_3px_0px_#0F172A] hover:bg-rose-200 transition-all uppercase"
+                      >
+                        🗑️ Hapus Hasil
+                      </button>
+                    )}
                   </div>
                 )}
               </div>

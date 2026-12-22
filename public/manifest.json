@@ -1,0 +1,18 @@
+{
+  "name": "RandoMizen Studio",
+  "short_name": "RandoMizen",
+  "description": "Name Randomizer & Tournament Bracket Studio — Glass-Brutalism Blue x Yellow + Onigiri",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#EAF0FF",
+  "theme_color": "#1B4FFF",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/dice.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
