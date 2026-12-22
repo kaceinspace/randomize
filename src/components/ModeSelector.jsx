@@ -5,6 +5,7 @@ const MODES = [
   { id: 'spinner', label: 'Spinner', emoji: '🎡', desc: 'Roda putar' },
   { id: 'double', label: 'Double', emoji: '🎲', desc: 'Pilih 2 nama' },
   { id: 'many', label: 'Many', emoji: '🌀', desc: 'Pilih N nama' },
+  { id: 'queue', label: 'Urutan', emoji: '📋', desc: 'Acak semua 1-N' },
   { id: 'pair', label: 'Pair', emoji: '🔗', desc: 'Pasangan 1v1' },
   { id: 'team', label: 'Team', emoji: '👥', desc: 'Bagi N tim' },
   { id: 'tournament', label: 'Turnamen', emoji: '🏆', desc: 'Bracket gugur' },
@@ -14,7 +15,7 @@ export default function ModeSelector({ activeMode, onSelect }) {
   return (
     <nav
       aria-label="Pilih mode randomizer"
-      className="flex overflow-x-auto pb-2.5 gap-2.5 sm:grid sm:grid-cols-4 lg:grid-cols-7 sm:overflow-visible sm:pb-0"
+      className="flex overflow-x-auto pb-2.5 gap-2.5 sm:grid sm:grid-cols-4 lg:grid-cols-8 sm:overflow-visible sm:pb-0"
       style={{ WebkitOverflowScrolling: 'touch' }}
     >
       {MODES.map((mode) => {

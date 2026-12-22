@@ -357,7 +357,16 @@ function truncateLabel(str, max = 22) {
   return s.length > max ? `${s.slice(0, max - 1)}…` : s
 }
 
-// ─── Offscreen High-Contrast Export Builders ──────────────────────────────────
+const ONIGIRI_EXPORT_SVG = `<svg width="28" height="28" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;">
+  <path d="M32 6C26 6 20 14 14 26C8 38 6 47 10 53C14 58 24 58 32 58C40 58 50 58 54 53C58 47 56 38 50 26C44 14 38 6 32 6Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M19 42C19 40.3 20.3 39 22 39H42C43.7 39 45 40.3 45 42V56.5C41 57.5 36.5 58 32 58C27.5 58 23 57.5 19 56.5V42Z" fill="#0F172A"/>
+  <rect x="17" y="24" width="13" height="8" rx="2.5" fill="#1B4FFF" stroke="#0F172A" stroke-width="2.5"/>
+  <rect x="34" y="24" width="13" height="8" rx="2.5" fill="#1B4FFF" stroke="#0F172A" stroke-width="2.5"/>
+  <line x1="30" y1="27" x2="34" y2="27" stroke="#0F172A" stroke-width="2.5"/>
+  <path d="M28.5 34.5C29.7 36.5 34.3 36.5 35.5 34.5" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/>
+</svg>`
+
+// ─── Offscreen High-Contrast Export Builders (Blue x Yellow + Onigiri) ───────
 function buildBracketExportNode(tournament) {
   const EXPORT_CARD_W = 224
   const EXPORT_CARD_H = 76
@@ -365,7 +374,7 @@ function buildBracketExportNode(tournament) {
   const EXPORT_CONN_W = 44
   const HEADER_OFFSET = 38 // 28px label + 10px gap
   const CHAMP_CONN_W = 28
-  const CHAMP_BOX_W = 180
+  const CHAMP_BOX_W = 186
 
   const numRounds = tournament.numRounds
   const r0Count = Math.pow(2, numRounds - 1)
@@ -386,16 +395,35 @@ function buildBracketExportNode(tournament) {
     Math.max(0, numRounds - 1) * EXPORT_CONN_W +
     CHAMP_CONN_W +
     CHAMP_BOX_W
-  const rootWidth = Math.max(740, bracketContentW + 72)
+  const rootWidth = Math.max(760, bracketContentW + 72)
+
+  const outer = document.createElement('div')
+  outer.style.width = `${rootWidth + 56}px`
+  outer.style.background = 'linear-gradient(135deg, #EAF0FF 0%, #DBEAFE 52%, #FEF9C3 100%)'
+  outer.style.padding = '28px'
+  outer.style.boxSizing = 'border-box'
+  outer.style.fontFamily = "'Space Grotesk', sans-serif"
 
   const root = document.createElement('div')
-  root.style.background = '#080E21'
-  root.style.color = '#FAFAFA'
-  root.style.padding = '36px'
+  root.style.background = 'rgba(255, 255, 255, 0.94)'
+  root.style.color = '#0F172A'
+  root.style.padding = '30px 36px 36px'
   root.style.width = `${rootWidth}px`
   root.style.boxSizing = 'border-box'
-  root.style.fontFamily = "'Space Grotesk', sans-serif"
-  root.style.border = '3px solid #1B4FFF'
+  root.style.borderRadius = '24px'
+  root.style.border = '3px solid #0F172A'
+  root.style.boxShadow = '8px 8px 0px #1B4FFF'
+  root.style.position = 'relative'
+  root.style.overflow = 'hidden'
+
+  const stripe = document.createElement('div')
+  stripe.style.position = 'absolute'
+  stripe.style.top = '0'
+  stripe.style.left = '0'
+  stripe.style.right = '0'
+  stripe.style.height = '6px'
+  stripe.style.background = 'linear-gradient(90deg, #1B4FFF 0%, #00C2FF 50%, #FFE600 100%)'
+  root.appendChild(stripe)
 
   // Header
   const header = document.createElement('div')
@@ -403,23 +431,29 @@ function buildBracketExportNode(tournament) {
   header.style.justifyContent = 'space-between'
   header.style.alignItems = 'center'
   header.style.gap = '24px'
+  header.style.paddingTop = '6px'
   header.style.paddingBottom = '18px'
   header.style.marginBottom = '24px'
-  header.style.borderBottom = '2px solid rgba(255,255,255,0.18)'
+  header.style.borderBottom = '2px solid rgba(15, 23, 42, 0.12)'
   header.innerHTML = `
-    <div>
-      <div style="font-family:'Space Mono',monospace;font-size:11px;color:#FFE600;letter-spacing:0.12em;text-transform:uppercase;font-weight:700;margin-bottom:6px;line-height:1.3;">
-        🎲 RANDOMIZEN · BRACKET TURNAMEN
+    <div style="display:flex;align-items:center;gap:14px;">
+      <div style="width:48px;height:48px;border-radius:14px;background:#FFE600;border:2px solid #0F172A;box-shadow:3px 3px 0px #1B4FFF;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        ${ONIGIRI_EXPORT_SVG}
       </div>
-      <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:#FFFFFF;line-height:1.25;">
-        🏆 ${escapeHtml(tournament.name)}
+      <div>
+        <div style="font-family:'Space Mono',monospace;font-size:11px;color:#1B4FFF;letter-spacing:0.1em;text-transform:uppercase;font-weight:700;margin-bottom:4px;line-height:1.3;">
+          RANDOMIZEN · BRACKET TURNAMEN
+        </div>
+        <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:#0F172A;line-height:1.25;">
+          ${escapeHtml(tournament.name)}
+        </div>
       </div>
     </div>
-    <div style="text-align:right;font-family:'Space Mono',monospace;flex-shrink:0;">
-      <div style="font-size:12px;color:#93C5FD;font-weight:700;line-height:1.4;">
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-family:'Space Mono',monospace;flex-shrink:0;">
+      <div style="display:inline-block;height:28px;line-height:24px;box-sizing:border-box;background:#1B4FFF;color:#FFFFFF;border:2px solid #0F172A;border-radius:999px;padding:0 14px;font-size:11px;font-weight:700;text-align:center;">
         Bracket ${tournament.bracketSize} · ${tournament.numRounds} Ronde
       </div>
-      <div style="font-size:11px;color:#94A3B8;margin-top:4px;line-height:1.4;">
+      <div style="font-size:11px;color:#475569;line-height:1.2;">
         ${formatExportTimestamp()}
       </div>
     </div>
@@ -448,7 +482,7 @@ function buildBracketExportNode(tournament) {
     rHeader.style.fontSize = '12px'
     rHeader.style.fontWeight = '700'
     rHeader.style.letterSpacing = '0.14em'
-    rHeader.style.color = r === tournament.currentRound ? '#60A5FA' : r < tournament.currentRound ? '#FFE600' : '#94A3B8'
+    rHeader.style.color = r === tournament.currentRound ? '#1B4FFF' : r < tournament.currentRound ? '#B45309' : '#64748B'
     rHeader.textContent = roundLabel(r, tournament.numRounds)
     colWrap.appendChild(rHeader)
 
@@ -466,61 +500,66 @@ function buildBracketExportNode(tournament) {
       card.style.width = `${EXPORT_CARD_W}px`
       card.style.height = `${EXPORT_CARD_H}px`
       card.style.boxSizing = 'border-box'
+      card.style.borderRadius = '14px'
+      card.style.overflow = 'hidden'
 
       if (m.isGhost) {
-        card.style.border = '1px solid rgba(255,255,255,0.14)'
+        card.style.border = '1.5px solid rgba(15, 23, 42, 0.2)'
+        card.style.background = '#F8FAFC'
         card.style.display = 'flex'
         card.style.alignItems = 'center'
         card.style.justifyContent = 'center'
-        card.innerHTML = `<span style="font-family:'Space Mono',monospace;font-size:11px;color:#64748B;text-transform:uppercase;line-height:1.3;">BYE</span>`
+        card.innerHTML = `<span style="font-family:'Space Mono',monospace;font-size:11px;color:#94A3B8;text-transform:uppercase;line-height:1.3;">BYE</span>`
       } else if (m.isBye) {
-        card.style.border = '2px solid rgba(255,230,0,0.55)'
-        card.style.background = '#1A180B'
+        card.style.border = '2px solid #0F172A'
+        card.style.background = '#FEF9C3'
+        card.style.boxShadow = '3px 3px 0px #FFE600'
         card.style.display = 'flex'
         card.style.alignItems = 'center'
         card.style.gap = '10px'
         card.style.padding = '0 12px'
         card.innerHTML = `
-          <span style="color:#FFE600;font-size:15px;line-height:1;">⚡</span>
+          <span style="color:#D97706;font-size:15px;line-height:1;">⚡</span>
           <div style="flex:1;">
-            <div style="font-family:'Space Mono',monospace;font-size:9px;color:#FDE047;text-transform:uppercase;line-height:1.3;margin-bottom:2px;">AUTO BYE</div>
-            <div style="font-weight:700;font-size:13px;color:#FFFFFF;line-height:1.3;">${escapeHtml(truncateLabel(m.winner, 20))}</div>
+            <div style="font-family:'Space Mono',monospace;font-size:9px;font-weight:700;color:#92400E;text-transform:uppercase;line-height:1.3;margin-bottom:2px;">AUTO BYE</div>
+            <div style="font-weight:700;font-size:13px;color:#0F172A;line-height:1.3;">${escapeHtml(truncateLabel(m.winner, 20))}</div>
           </div>
         `
       } else {
         const hasWinner = m.winner !== null
-        card.style.border = hasWinner ? '2px solid #FFE600' : '2px solid #3B82F6'
-        card.style.background = '#0F172A'
+        card.style.border = '2px solid #0F172A'
+        card.style.background = '#FFFFFF'
+        card.style.boxShadow = hasWinner ? '3px 3px 0px #FFE600' : '3px 3px 0px #1B4FFF'
 
-          ;[m.a, m.b].forEach((p, idx) => {
-            const isWin = hasWinner && m.winner === p
-            const isLose = hasWinner && m.winner !== p
-            const score = idx === 0 ? m.scoreA : m.scoreB
-            const rowHeight = Math.floor((EXPORT_CARD_H - 4) / 2)
+        ;[m.a, m.b].forEach((p, idx) => {
+          const isWin = hasWinner && m.winner === p
+          const isLose = hasWinner && m.winner !== p
+          const score = idx === 0 ? m.scoreA : m.scoreB
+          const rowHeight = Math.floor((EXPORT_CARD_H - 4) / 2)
 
-            const line = document.createElement('div')
-            line.style.height = `${rowHeight}px`
-            line.style.display = 'flex'
-            line.style.alignItems = 'center'
-            line.style.justifyContent = 'space-between'
-            line.style.padding = '0 12px'
-            line.style.boxSizing = 'border-box'
-            if (idx === 0) line.style.borderBottom = '1px solid rgba(255,255,255,0.16)'
-            if (isWin) line.style.background = 'rgba(255,230,0,0.18)'
+          const line = document.createElement('div')
+          line.style.height = `${rowHeight}px`
+          line.style.display = 'flex'
+          line.style.alignItems = 'center'
+          line.style.justifyContent = 'space-between'
+          line.style.padding = '0 12px'
+          line.style.boxSizing = 'border-box'
+          if (idx === 0) line.style.borderBottom = '1.5px solid rgba(15, 23, 42, 0.14)'
+          if (isWin) line.style.background = 'rgba(255, 230, 0, 0.35)'
 
-            const labelText = p ? truncateLabel(p, 20) : 'TBD'
-            const textColor = p ? (isLose ? '#64748B' : '#FFFFFF') : '#64748B'
+          const labelText = p ? truncateLabel(p, 20) : 'TBD'
+          const textColor = p ? (isLose ? '#94A3B8' : '#0F172A') : '#94A3B8'
 
-            line.innerHTML = `
+          line.innerHTML = `
             <span style="font-size:13px;font-weight:700;line-height:1.35;color:${textColor};text-decoration:${isLose ? 'line-through' : 'none'};">
-              ${isWin ? '<span style="color:#FFE600;margin-right:5px;">★</span>' : ''}${escapeHtml(labelText)}
+              ${isWin ? '<span style="color:#D97706;margin-right:5px;">★</span>' : ''}${escapeHtml(labelText)}
             </span>
             ${score !== null && score !== undefined
-                ? `<span style="font-family:'Space Mono',monospace;font-size:12px;font-weight:700;line-height:1.35;color:${isWin ? '#FFE600' : '#94A3B8'};margin-left:8px;">${score}</span>`
-                : ''}
+              ? `<span style="font-family:'Space Mono',monospace;font-size:12px;font-weight:700;line-height:1.35;color:${isWin ? '#1B4FFF' : '#64748B'};margin-left:8px;">${score}</span>`
+              : ''}
           `
-            card.appendChild(line)
-          })
+          card.appendChild(line)
+        })
       }
 
       col.appendChild(card)
@@ -543,12 +582,12 @@ function buildBracketExportNode(tournament) {
             : topY
           const midY = toY + EXPORT_CARD_H / 2
           return `
-            <line x1="0" y1="${topY}" x2="${MIDX}" y2="${topY}" stroke="rgba(147,197,253,0.65)" stroke-width="2" />
+            <line x1="0" y1="${topY}" x2="${MIDX}" y2="${topY}" stroke="#1B4FFF" stroke-width="2" />
             ${exportYPositions[r][i * 2 + 1] !== undefined ? `
-              <line x1="0" y1="${botY}" x2="${MIDX}" y2="${botY}" stroke="rgba(147,197,253,0.65)" stroke-width="2" />
-              <line x1="${MIDX}" y1="${topY}" x2="${MIDX}" y2="${botY}" stroke="rgba(147,197,253,0.65)" stroke-width="2" />
+              <line x1="0" y1="${botY}" x2="${MIDX}" y2="${botY}" stroke="#1B4FFF" stroke-width="2" />
+              <line x1="${MIDX}" y1="${topY}" x2="${MIDX}" y2="${botY}" stroke="#1B4FFF" stroke-width="2" />
             ` : ''}
-            <line x1="${MIDX}" y1="${midY}" x2="${EXPORT_CONN_W}" y2="${midY}" stroke="rgba(147,197,253,0.65)" stroke-width="2" />
+            <line x1="${MIDX}" y1="${midY}" x2="${EXPORT_CONN_W}" y2="${midY}" stroke="#1B4FFF" stroke-width="2" />
           `
         })
         .join('')
@@ -566,11 +605,11 @@ function buildBracketExportNode(tournament) {
   champWrap.style.flexShrink = '0'
   champWrap.innerHTML = `
     <svg width="${CHAMP_CONN_W}" height="${exportTotalH}" style="display:block;flex-shrink:0;">
-      <line x1="0" y1="${exportTotalH / 2}" x2="${CHAMP_CONN_W}" y2="${exportTotalH / 2}" stroke="rgba(255,230,0,0.75)" stroke-width="2" />
+      <line x1="0" y1="${exportTotalH / 2}" x2="${CHAMP_CONN_W}" y2="${exportTotalH / 2}" stroke="#1B4FFF" stroke-width="2" />
     </svg>
-    <div style="border:2px solid ${tournament.champion ? '#FFE600' : 'rgba(255,255,255,0.3)'};background:${tournament.champion ? '#1F1D0D' : '#0F172A'};padding:14px 16px;width:${CHAMP_BOX_W}px;box-sizing:border-box;">
-      <div style="font-family:'Space Mono',monospace;font-size:10px;color:#FFE600;text-transform:uppercase;margin-bottom:6px;line-height:1.3;">🏆 JUARA</div>
-      <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:16px;color:${tournament.champion ? '#FFE600' : '#94A3B8'};line-height:1.3;word-break:break-word;">
+    <div style="border:2.5px solid #0F172A;border-radius:16px;background:${tournament.champion ? '#FFE600' : '#F8FAFC'};box-shadow:4px 4px 0px #1B4FFF;padding:14px 16px;width:${CHAMP_BOX_W}px;box-sizing:border-box;">
+      <div style="font-family:'Space Mono',monospace;font-size:10px;font-weight:700;color:#0F172A;text-transform:uppercase;margin-bottom:6px;line-height:1.3;">🏆 JUARA</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:16px;color:${tournament.champion ? '#0F172A' : '#94A3B8'};line-height:1.3;word-break:break-word;">
         ${escapeHtml(tournament.champion ?? '???')}
       </div>
     </div>
@@ -578,18 +617,28 @@ function buildBracketExportNode(tournament) {
   row.appendChild(champWrap)
 
   root.appendChild(row)
-  return root
+  outer.appendChild(root)
+  return outer
 }
 
 function buildChampionExportNode(tournament) {
+  const outer = document.createElement('div')
+  outer.style.width = '800px'
+  outer.style.background = 'linear-gradient(135deg, #EAF0FF 0%, #DBEAFE 52%, #FEF9C3 100%)'
+  outer.style.padding = '28px'
+  outer.style.boxSizing = 'border-box'
+  outer.style.fontFamily = "'Space Grotesk', sans-serif"
+
   const root = document.createElement('div')
-  root.style.width = '760px'
-  root.style.background = '#080E21'
-  root.style.color = '#FAFAFA'
+  root.style.background = 'rgba(255, 255, 255, 0.95)'
+  root.style.color = '#0F172A'
   root.style.padding = '36px'
-  root.style.fontFamily = "'Space Grotesk', sans-serif"
-  root.style.border = '3px solid #FFE600'
+  root.style.borderRadius = '24px'
+  root.style.border = '3px solid #0F172A'
+  root.style.boxShadow = '8px 8px 0px #1B4FFF'
   root.style.boxSizing = 'border-box'
+  root.style.position = 'relative'
+  root.style.overflow = 'hidden'
 
   const summaryRows = tournament.rounds
     .map((round, ri) => {
@@ -597,13 +646,13 @@ function buildChampionExportNode(tournament) {
         .filter((m) => m.winner && !m.isBye)
         .map((m) => {
           const score = m.scoreA !== null && m.scoreB !== null ? ` (${m.scoreA}-${m.scoreB})` : ''
-          return `${escapeHtml(m.a)} vs ${escapeHtml(m.b)}${score} → <strong style="color:#FFE600;">${escapeHtml(m.winner)}</strong>`
+          return `${escapeHtml(m.a)} vs ${escapeHtml(m.b)}${score} → <strong style="color:#1B4FFF;">${escapeHtml(m.winner)}</strong>`
         })
         .join(' &nbsp;|&nbsp; ')
       if (!matches) return ''
       return `
-        <div style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.1);font-size:13px;line-height:1.5;color:#E2E8F0;">
-          <span style="font-family:'Space Mono',monospace;font-size:11px;font-weight:700;color:#60A5FA;margin-right:8px;">${roundLabel(ri, tournament.numRounds)}:</span>
+        <div style="padding:8px 0;border-bottom:1px solid rgba(15,23,42,0.1);font-size:13px;line-height:1.5;color:#0F172A;">
+          <span style="font-family:'Space Mono',monospace;font-size:11px;font-weight:700;color:#1B4FFF;margin-right:8px;">${roundLabel(ri, tournament.numRounds)}:</span>
           ${matches}
         </div>
       `
@@ -611,31 +660,33 @@ function buildChampionExportNode(tournament) {
     .join('')
 
   root.innerHTML = `
-    <div style="text-align:center;padding-bottom:24px;border-bottom:2px solid rgba(255,255,255,0.15);margin-bottom:20px;">
-      <div style="font-size:52px;margin-bottom:8px;">🏆</div>
-      <div style="font-family:'Space Mono',monospace;font-size:12px;color:#93C5FD;letter-spacing:0.15em;text-transform:uppercase;margin-bottom:6px;">
+    <div style="position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,#1B4FFF 0%,#00C2FF 50%,#FFE600 100%);"></div>
+    <div style="text-align:center;padding-bottom:24px;border-bottom:2px solid rgba(15,23,42,0.12);margin-bottom:20px;">
+      <div style="font-size:52px;margin-bottom:8px;">🏆 🍙</div>
+      <div style="font-family:'Space Mono',monospace;font-size:12px;color:#1B4FFF;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:10px;">
         ${escapeHtml(tournament.name)} · ${formatExportTimestamp()}
       </div>
-      <div style="font-family:'Syne',sans-serif;font-size:40px;font-weight:800;color:#FFE600;line-height:1.2;word-break:break-word;">
+      <div style="display:inline-block;background:#FFE600;border:2.5px solid #0F172A;border-radius:18px;box-shadow:5px 5px 0px #1B4FFF;padding:12px 28px;font-family:'Syne',sans-serif;font-size:38px;font-weight:800;color:#0F172A;line-height:1.2;word-break:break-word;">
         ${escapeHtml(tournament.champion)}
       </div>
-      <div style="font-family:'Space Mono',monospace;font-size:13px;color:#CBD5E1;margin-top:8px;">
+      <div style="font-family:'Space Mono',monospace;font-size:13px;color:#475569;font-weight:600;margin-top:12px;">
         🎉 Selamat kepada Sang Juara!
       </div>
     </div>
-    <div style="background:#0F172A;border:2px solid #1B4FFF;padding:16px 20px;">
-      <div style="font-family:'Space Mono',monospace;font-size:11px;color:#FFE600;text-transform:uppercase;letter-spacing:0.12em;font-weight:700;margin-bottom:8px;">
+    <div style="background:#EFF6FF;border:2px solid #0F172A;border-radius:16px;box-shadow:4px 4px 0px #FFE600;padding:16px 20px;">
+      <div style="font-family:'Space Mono',monospace;font-size:11px;color:#1B4FFF;text-transform:uppercase;letter-spacing:0.12em;font-weight:700;margin-bottom:8px;">
         Ringkasan Pertandingan
       </div>
-      ${summaryRows || '<div style="color:#94A3B8;font-size:13px;">Tidak ada data pertandingan.</div>'}
+      ${summaryRows || '<div style="color:#64748B;font-size:13px;">Tidak ada data pertandingan.</div>'}
     </div>
   `
-  return root
+  outer.appendChild(root)
+  return outer
 }
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 export default function TournamentMode({ names }) {
-  const { tournament, setTournament } = useStore()
+  const { tournament, setTournament, showToast } = useStore()
   const [isAnimating, setIsAnimating] = useState(false)
   const [isExporting, setIsExporting] = useState(false)
   const [draftName, setDraftName] = useState('Turnamen 2026')
@@ -764,23 +815,38 @@ export default function TournamentMode({ names }) {
   const exportBracketImage = async () => {
     if (!tournament || isExporting) return
     setIsExporting(true)
-    await exportWithOffscreenContainer(
+    const ok = await exportWithOffscreenContainer(
       () => buildBracketExportNode(tournament),
       `${tournament.name.replace(/\s+/g, '_')}_bracket.png`,
-      { scale: 3, backgroundColor: '#080E21' }
+      { scale: 3, backgroundColor: '#EAF0FF' }
     )
     setIsExporting(false)
+    showToast(
+      ok ? '📸 Bracket PNG HD berhasil disimpan!' : 'Gagal export bracket PNG',
+      ok ? 'success' : 'error'
+    )
   }
 
   const exportChampionImage = async () => {
     if (!tournament || isExporting) return
     setIsExporting(true)
-    await exportWithOffscreenContainer(
+    const ok = await exportWithOffscreenContainer(
       () => buildChampionExportNode(tournament),
       `${tournament.name.replace(/\s+/g, '_')}_juara.png`,
-      { scale: 3, backgroundColor: '#080E21' }
+      { scale: 3, backgroundColor: '#EAF0FF' }
     )
     setIsExporting(false)
+    showToast(
+      ok ? '🏆 Poster Juara PNG HD berhasil disimpan!' : 'Gagal export gambar juara',
+      ok ? 'success' : 'error'
+    )
+  }
+
+  const reshuffleBracket = () => {
+    if (names.length < 2 || isAnimating) return
+    playSpinStart()
+    setTournament(buildBracket(names, tournament?.name || draftName))
+    showToast('🔀 Seeding bracket diacak ulang!', 'info')
   }
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -945,7 +1011,17 @@ export default function TournamentMode({ names }) {
               : `${roundLabel(curRound, numRounds)} · ${pendingCount} matchup tersisa`}
           </p>
         </div>
-        <div className="flex items-center gap-2 flex-shrink-0">
+        <div className="flex flex-wrap items-center gap-2 flex-shrink-0">
+          {curRound === 0 && names.length >= 2 && (
+            <button
+              onClick={reshuffleBracket}
+              disabled={isAnimating}
+              title="Acak ulang susunan peserta di Ronde 1"
+              className="rounded-full font-mono text-xs font-bold bg-white border-2 border-slate-900 text-slate-900 hover:bg-blue-50 px-3 py-1.5 shadow-[2px_2px_0px_#1B4FFF] transition-all disabled:opacity-50"
+            >
+              🔀 Acak Ulang
+            </button>
+          )}
           <button
             onClick={exportBracketImage}
             disabled={isExporting}

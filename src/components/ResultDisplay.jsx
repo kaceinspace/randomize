@@ -1,7 +1,7 @@
 import { motion, AnimatePresence } from 'framer-motion'
 import { useState, useEffect } from 'react'
 import { useStore } from '../store'
-import { playSpinStart, playWin } from '../utils/sounds'
+import { playSpinStart, playTick, playWin } from '../utils/sounds'
 import { fireConfetti } from '../utils/confetti'
 import { exportWithOffscreenContainer, formatExportTimestamp } from '../utils/exportImage'
 import OnigiriMascot from './OnigiriMascot'
@@ -207,43 +207,83 @@ function SlotMachine({ isSpinning, value }) {
   )
 }
 
-// ─── Export Card Builder (Offscreen, High-Contrast, Unclipped) ───────────────
-function buildResultExportCard({ mode, modeTitle, result, namesCount }) {
+const ONIGIRI_SVG = `<svg width="28" height="28" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;">
+  <path d="M32 6C26 6 20 14 14 26C8 38 6 47 10 53C14 58 24 58 32 58C40 58 50 58 54 53C58 47 56 38 50 26C44 14 38 6 32 6Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M19 42C19 40.3 20.3 39 22 39H42C43.7 39 45 40.3 45 42V56.5C41 57.5 36.5 58 32 58C27.5 58 23 57.5 19 56.5V42Z" fill="#0F172A"/>
+  <rect x="17" y="24" width="13" height="8" rx="2.5" fill="#1B4FFF" stroke="#0F172A" stroke-width="2.5"/>
+  <rect x="34" y="24" width="13" height="8" rx="2.5" fill="#1B4FFF" stroke="#0F172A" stroke-width="2.5"/>
+  <line x1="30" y1="27" x2="34" y2="27" stroke="#0F172A" stroke-width="2.5"/>
+  <path d="M28.5 34.5C29.7 36.5 34.3 36.5 35.5 34.5" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/>
+</svg>`
+
+// ─── Export Card Builder (Blue x Yellow Glass-Brutalism + Onigiri) ──────────
+function buildResultExportCard({ mode, modeTitle, result, namesCount, teamNames = {} }) {
+  const outer = document.createElement('div')
+  outer.style.width = mode === 'teams' || result?.type === 'teams' ? '960px' : '780px'
+  outer.style.background = 'linear-gradient(135deg, #EAF0FF 0%, #DBEAFE 52%, #FEF9C3 100%)'
+  outer.style.padding = '28px'
+  outer.style.boxSizing = 'border-box'
+  outer.style.fontFamily = "'Space Grotesk', sans-serif"
+
   const root = document.createElement('div')
-  root.style.width = mode === 'teams' || result?.type === 'teams' ? '920px' : '760px'
-  root.style.background = '#080E21'
-  root.style.color = '#FAFAFA'
-  root.style.padding = '32px'
-  root.style.fontFamily = "'Space Grotesk', sans-serif"
-  root.style.border = '3px solid #1B4FFF'
+  root.style.background = 'rgba(255, 255, 255, 0.94)'
+  root.style.color = '#0F172A'
+  root.style.padding = '28px 32px 32px'
+  root.style.borderRadius = '24px'
+  root.style.border = '3px solid #0F172A'
+  root.style.boxShadow = '8px 8px 0px #1B4FFF'
   root.style.boxSizing = 'border-box'
+  root.style.position = 'relative'
+  root.style.overflow = 'hidden'
+
+  // Top Blue-Yellow accent stripe
+  const stripe = document.createElement('div')
+  stripe.style.position = 'absolute'
+  stripe.style.top = '0'
+  stripe.style.left = '0'
+  stripe.style.right = '0'
+  stripe.style.height = '6px'
+  stripe.style.background = 'linear-gradient(90deg, #1B4FFF 0%, #00C2FF 50%, #FFE600 100%)'
+  root.appendChild(stripe)
 
   // Header
   const header = document.createElement('div')
   header.style.display = 'flex'
   header.style.justifyContent = 'space-between'
   header.style.alignItems = 'center'
+  header.style.paddingTop = '6px'
   header.style.paddingBottom = '18px'
-  header.style.marginBottom = '24px'
-  header.style.borderBottom = '2px solid rgba(255,255,255,0.16)'
+  header.style.marginBottom = '22px'
+  header.style.borderBottom = '2px solid rgba(15, 23, 42, 0.12)'
 
   const left = document.createElement('div')
+  left.style.display = 'flex'
+  left.style.alignItems = 'center'
+  left.style.gap = '14px'
   left.innerHTML = `
-    <div style="font-family:'Space Mono',monospace;font-size:11px;color:#FFE600;letter-spacing:0.12em;text-transform:uppercase;font-weight:700;margin-bottom:4px;">
-      🎲 RANDOMIZEN · ${modeTitle}
+    <div style="width:48px;height:48px;border-radius:14px;background:#FFE600;border:2px solid #0F172A;box-shadow:3px 3px 0px #1B4FFF;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+      ${ONIGIRI_SVG}
     </div>
-    <div style="font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:#FFFFFF;line-height:1.2;">
-      Hasil Randomisasi
+    <div>
+      <div style="font-family:'Space Mono',monospace;font-size:11px;color:#1B4FFF;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;margin-bottom:3px;line-height:1.3;">
+        RANDOMIZEN · ${escapeHtml(modeTitle)}
+      </div>
+      <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:#0F172A;line-height:1.25;">
+        Hasil Randomisasi
+      </div>
     </div>
   `
 
   const right = document.createElement('div')
-  right.style.textAlign = 'right'
+  right.style.display = 'flex'
+  right.style.flexDirection = 'column'
+  right.style.alignItems = 'flex-end'
+  right.style.gap = '6px'
   right.innerHTML = `
-    <div style="font-family:'Space Mono',monospace;font-size:12px;color:#93C5FD;font-weight:700;">
+    <div style="display:inline-block;height:28px;line-height:24px;box-sizing:border-box;background:#1B4FFF;color:#FFFFFF;border:2px solid #0F172A;border-radius:999px;padding:0 14px;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;text-align:center;">
       ${namesCount} Peserta
     </div>
-    <div style="font-family:'Space Mono',monospace;font-size:11px;color:#94A3B8;margin-top:3px;">
+    <div style="font-family:'Space Mono',monospace;font-size:11px;color:#475569;line-height:1.2;">
       ${formatExportTimestamp()}
     </div>
   `
@@ -255,15 +295,17 @@ function buildResultExportCard({ mode, modeTitle, result, namesCount }) {
   // Body by result type
   if (result.type === 'single') {
     const box = document.createElement('div')
-    box.style.background = '#0F1A38'
-    box.style.border = '3px solid #FFE600'
+    box.style.background = 'linear-gradient(135deg, #EFF6FF 0%, #FFFFFF 55%, #FEFCE8 100%)'
+    box.style.border = '2.5px solid #0F172A'
+    box.style.borderRadius = '20px'
+    box.style.boxShadow = '6px 6px 0px #FFE600'
     box.style.padding = '36px 28px'
     box.style.textAlign = 'center'
     box.innerHTML = `
-      <div style="font-family:'Space Mono',monospace;font-size:12px;color:#93C5FD;text-transform:uppercase;letter-spacing:0.15em;margin-bottom:12px;">
-        ${mode === 'spinner' ? '🎡 Pemenang Spinner Wheel' : '🎯 Nama Terpilih'}
+      <div style="display:inline-block;height:30px;line-height:26px;box-sizing:border-box;background:#FFE600;color:#0F172A;border:2px solid #0F172A;border-radius:999px;padding:0 16px;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;text-align:center;margin-bottom:16px;">
+        ${mode === 'spinner' ? 'PEMENANG SPINNER WHEEL' : 'NAMA TERPILIH'}
       </div>
-      <div style="font-family:'Syne',sans-serif;font-size:44px;font-weight:800;color:#FFE600;line-height:1.25;word-break:break-word;">
+      <div style="font-family:'Syne',sans-serif;font-size:44px;font-weight:800;color:#1B4FFF;line-height:1.25;word-break:break-word;">
         ${escapeHtml(result.value)}
       </div>
     `
@@ -279,17 +321,19 @@ function buildResultExportCard({ mode, modeTitle, result, namesCount }) {
       item.style.display = 'flex'
       item.style.alignItems = 'center'
       item.style.gap = '14px'
-      item.style.background = '#0F1A38'
-      item.style.border = '2px solid #3B82F6'
+      item.style.background = idx % 2 === 0 ? '#EFF6FF' : '#FEFCE8'
+      item.style.border = '2px solid #0F172A'
+      item.style.borderRadius = '16px'
+      item.style.boxShadow = idx % 2 === 0 ? '4px 4px 0px #1B4FFF' : '4px 4px 0px #FFE600'
       item.style.padding = '14px 16px'
       item.innerHTML = `
-        <span style="width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;background:#1B4FFF;border:2px solid #93C5FD;font-family:'Space Mono',monospace;font-weight:700;font-size:14px;color:#FFFFFF;flex-shrink:0;">
+        <span style="width:32px;height:32px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:#1B4FFF;border:2px solid #0F172A;font-family:'Space Mono',monospace;font-weight:700;font-size:14px;color:#FFFFFF;flex-shrink:0;">
           ${idx + 1}
         </span>
-        <span style="font-family:'Syne',sans-serif;font-weight:700;font-size:19px;color:#FFFFFF;line-height:1.3;word-break:break-word;flex:1;">
+        <span style="font-family:'Syne',sans-serif;font-weight:800;font-size:18px;color:#0F172A;line-height:1.35;word-break:break-word;flex:1;">
           ${escapeHtml(name)}
         </span>
-        <span style="color:#FFE600;font-size:16px;">✦</span>
+        <span style="font-size:18px;">🍙</span>
       `
       grid.appendChild(item)
     })
@@ -298,26 +342,26 @@ function buildResultExportCard({ mode, modeTitle, result, namesCount }) {
     const list = document.createElement('div')
     list.style.display = 'flex'
     list.style.flexDirection = 'column'
-    list.style.gap = '10px'
+    list.style.gap = '12px'
 
     result.values.forEach(([a, b], idx) => {
       const row = document.createElement('div')
       row.style.display = 'grid'
-      row.style.gridTemplateColumns = '40px 1fr 44px 1fr'
+      row.style.gridTemplateColumns = '42px 1fr 44px 1fr'
       row.style.alignItems = 'center'
       row.style.gap = '10px'
       row.innerHTML = `
-        <div style="font-family:'Space Mono',monospace;font-size:13px;font-weight:700;color:#94A3B8;text-align:center;">
+        <div style="font-family:'Space Mono',monospace;font-size:13px;font-weight:700;color:#475569;text-align:center;">
           #${idx + 1}
         </div>
-        <div style="background:#0F1E47;border:2px solid #3B82F6;padding:12px 14px;text-align:center;">
-          <div style="font-family:'Space Mono',monospace;font-size:10px;color:#93C5FD;margin-bottom:3px;">KELOMPOK A</div>
-          <div style="font-weight:700;font-size:16px;color:#FFFFFF;word-break:break-word;">${escapeHtml(a)}</div>
+        <div style="background:#DBEAFE;border:2px solid #0F172A;border-radius:14px;box-shadow:3px 3px 0px #1B4FFF;padding:12px 14px;text-align:center;">
+          <div style="font-family:'Space Mono',monospace;font-size:10px;font-weight:700;color:#1B4FFF;margin-bottom:3px;">KELOMPOK A</div>
+          <div style="font-weight:700;font-size:16px;color:#0F172A;word-break:break-word;line-height:1.35;">${escapeHtml(a)}</div>
         </div>
-        <div style="font-family:'Space Mono',monospace;font-size:20px;font-weight:700;color:#FFE600;text-align:center;">↔</div>
-        <div style="background:#1F1D0D;border:2px solid #FFE600;padding:12px 14px;text-align:center;">
-          <div style="font-family:'Space Mono',monospace;font-size:10px;color:#FDE047;margin-bottom:3px;">KELOMPOK B</div>
-          <div style="font-weight:700;font-size:16px;color:#FFFFFF;word-break:break-word;">${escapeHtml(b)}</div>
+        <div style="font-family:'Space Mono',monospace;font-size:20px;font-weight:700;color:#1B4FFF;text-align:center;">↔</div>
+        <div style="background:#FEF9C3;border:2px solid #0F172A;border-radius:14px;box-shadow:3px 3px 0px #FFE600;padding:12px 14px;text-align:center;">
+          <div style="font-family:'Space Mono',monospace;font-size:10px;font-weight:700;color:#854D0E;margin-bottom:3px;">KELOMPOK B</div>
+          <div style="font-weight:700;font-size:16px;color:#0F172A;word-break:break-word;line-height:1.35;">${escapeHtml(b)}</div>
         </div>
       `
       list.appendChild(row)
@@ -332,22 +376,25 @@ function buildResultExportCard({ mode, modeTitle, result, namesCount }) {
 
     result.values.forEach((team, idx) => {
       const isEven = idx % 2 === 0
-      const accent = isEven ? '#3B82F6' : '#FFE600'
-      const titleColor = isEven ? '#93C5FD' : '#FFE600'
+      const shadowColor = isEven ? '#1B4FFF' : '#FFE600'
+      const bg = isEven ? '#EFF6FF' : '#FEFCE8'
+      const titleColor = isEven ? '#1B4FFF' : '#0F172A'
 
       const card = document.createElement('div')
-      card.style.background = '#0F172A'
-      card.style.border = `2px solid ${accent}`
+      card.style.background = bg
+      card.style.border = '2px solid #0F172A'
+      card.style.borderRadius = '18px'
+      card.style.boxShadow = `4px 4px 0px ${shadowColor}`
       card.style.padding = '14px 16px'
 
       const membersHtml = team
         .map(
           (member, mIdx) => `
-          <div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.08);">
-            <span style="width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.12);font-family:'Space Mono',monospace;font-size:11px;color:#E2E8F0;flex-shrink:0;">
+          <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(15,23,42,0.1);">
+            <span style="width:22px;height:22px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:#FFFFFF;border:1.5px solid #0F172A;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;color:#0F172A;flex-shrink:0;">
               ${mIdx + 1}
             </span>
-            <span style="font-size:14px;font-weight:600;color:#FFFFFF;line-height:1.3;word-break:break-word;">
+            <span style="font-size:14px;font-weight:600;color:#0F172A;line-height:1.35;word-break:break-word;">
               ${escapeHtml(member)}
             </span>
           </div>
@@ -356,12 +403,12 @@ function buildResultExportCard({ mode, modeTitle, result, namesCount }) {
         .join('')
 
       card.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid ${accent};">
-          <span style="font-family:'Syne',sans-serif;font-weight:800;font-size:16px;color:${titleColor};text-transform:uppercase;">
-            Tim ${idx + 1}
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid rgba(15,23,42,0.14);">
+          <span style="font-family:'Syne',sans-serif;font-weight:800;font-size:16px;color:${titleColor};line-height:1.3;">
+            ${escapeHtml(teamNames[idx] || `Tim ${idx + 1}`)}
           </span>
-          <span style="font-family:'Space Mono',monospace;font-size:11px;color:#CBD5E1;">
-            ${team.length} orang
+          <span style="background:#FFFFFF;border:1.5px solid #0F172A;border-radius:999px;padding:2px 8px;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;color:#0F172A;">
+            ${team.length}
           </span>
         </div>
         <div>${membersHtml}</div>
@@ -371,7 +418,8 @@ function buildResultExportCard({ mode, modeTitle, result, namesCount }) {
     root.appendChild(grid)
   }
 
-  return root
+  outer.appendChild(root)
+  return outer
 }
 
 function escapeHtml(str) {
@@ -384,19 +432,32 @@ function escapeHtml(str) {
 }
 
 export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount }) {
-  const setNames = useStore((s) => s.setNames)
+  const {
+    setNames,
+    autoRemoveWinner,
+    setAutoRemoveWinner,
+    teamNames,
+    setTeamName,
+    history,
+    addHistory,
+    clearHistory,
+    showToast,
+  } = useStore()
   const [result, setResult] = useState(null)
   const [isSpinning, setIsSpinning] = useState(false)
   const [isExporting, setIsExporting] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [showHistory, setShowHistory] = useState(false)
   const [spinCount, setSpinCount] = useState(0)
   const [rotationDeg, setRotationDeg] = useState(0)
   const [isMaximized, setIsMaximized] = useState(false)
 
-  // Reset result when mode or names count changes (only if not spinning)
+  // Reset result when mode changes (only if not spinning)
   useEffect(() => {
     if (!isSpinning) setResult(null)
-  }, [mode, names.length])
+  }, [mode])
+
+  const supportsAutoRemove = mode === 'single' || mode === 'spinner' || mode === 'double' || mode === 'many'
 
   const deleteResult = () => {
     if (!result) return
@@ -407,6 +468,7 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
     if (toRemove.length > 0) {
       setNames(names.filter((n) => !toRemove.includes(n)))
       setResult(null)
+      showToast(`🗑️ ${toRemove.length} nama dihapus dari daftar`, 'info')
     }
   }
 
@@ -429,50 +491,70 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
       setRotationDeg(newRotation)
     }
 
+    // Play rhythmic tick sounds during spin
+    const tickIntervalMs = mode === 'spinner' ? 180 : 120
+    const tickTimer = setInterval(() => {
+      playTick()
+    }, tickIntervalMs)
+
     await new Promise((r) => setTimeout(r, SPIN_DURATION))
+    clearInterval(tickTimer)
     setIsSpinning(false)
 
-    if (mode === 'spinner') {
-      setResult({ type: 'single', value: winningName })
+    const finalizeDraw = (nextResult, summaryText, drawnNames = []) => {
+      setResult(nextResult)
       playWin()
       fireConfetti()
       setSpinCount((c) => c + 1)
+      addHistory({
+        mode: modeLabels[mode]?.title || mode,
+        summary: summaryText,
+      })
+      if (autoRemoveWinner && supportsAutoRemove && drawnNames.length > 0) {
+        setNames(names.filter((n) => !drawnNames.includes(n)))
+        showToast(`✨ Auto-hapus: ${drawnNames.join(', ')}`, 'info')
+      }
+    }
+
+    if (mode === 'spinner') {
+      finalizeDraw({ type: 'single', value: winningName }, winningName, [winningName])
       return
     }
 
     const shuffled = shuffle(names)
 
     if (mode === 'single') {
-      setResult({ type: 'single', value: shuffled[0] })
-      playWin()
-      fireConfetti()
+      finalizeDraw({ type: 'single', value: shuffled[0] }, shuffled[0], [shuffled[0]])
     } else if (mode === 'double') {
-      setResult({ type: 'list', values: shuffled.slice(0, Math.min(2, shuffled.length)) })
-      playWin()
-      fireConfetti()
+      const picked = shuffled.slice(0, Math.min(2, shuffled.length))
+      finalizeDraw({ type: 'list', values: picked }, picked.join(', '), picked)
     } else if (mode === 'many') {
       const count = Math.min(manyCount, shuffled.length)
-      setResult({ type: 'list', values: shuffled.slice(0, count) })
-      playWin()
-      fireConfetti()
+      const picked = shuffled.slice(0, count)
+      finalizeDraw({ type: 'list', values: picked }, picked.join(', '), picked)
+    } else if (mode === 'queue') {
+      finalizeDraw(
+        { type: 'list', values: shuffled },
+        shuffled.map((n, idx) => `${idx + 1}. ${n}`).join(', ')
+      )
     } else if (mode === 'pair') {
       if (!pairs || !pairs.groupA?.length || !pairs.groupB?.length) return
       const sA = shuffle(pairs.groupA)
       const sB = shuffle(pairs.groupB)
       const pairList = sA.map((a, i) => [a, sB[i] ?? '—'])
-      setResult({ type: 'pairs', values: pairList })
-      playWin()
-      fireConfetti()
+      finalizeDraw(
+        { type: 'pairs', values: pairList },
+        pairList.map(([a, b]) => `${a} ↔ ${b}`).join(' | ')
+      )
     } else if (mode === 'team') {
       const count = Math.min(teamCount, shuffled.length)
       const teams = Array.from({ length: count }, () => [])
       shuffled.forEach((name, i) => teams[i % count].push(name))
-      setResult({ type: 'teams', values: teams })
-      playWin()
-      fireConfetti()
+      finalizeDraw(
+        { type: 'teams', values: teams },
+        teams.map((t, i) => `${teamNames[i] || `Tim ${i + 1}`} (${t.length})`).join(' · ')
+      )
     }
-
-    setSpinCount((c) => c + 1)
   }
 
   const canRandom = () => {
@@ -487,9 +569,14 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
     if (result.type === 'single') text = result.value
     else if (result.type === 'list') text = result.values.join('\n')
     else if (result.type === 'pairs') text = result.values.map(([a, b]) => `${a} ↔ ${b}`).join('\n')
-    else if (result.type === 'teams') text = result.values.map((t, i) => `Tim ${i + 1}: ${t.join(', ')}`).join('\n')
+    else if (result.type === 'teams') {
+      text = result.values
+        .map((t, i) => `${teamNames[i] || `Tim ${i + 1}`}: ${t.join(', ')}`)
+        .join('\n')
+    }
     navigator.clipboard.writeText(text)
     setCopied(true)
+    showToast('📋 Hasil disalin ke clipboard!', 'success')
     setTimeout(() => setCopied(false), 2000)
   }
 
@@ -498,26 +585,46 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
     spinner: { title: 'Spinner Wheel', emoji: '🎡' },
     double: { title: 'Double Random', emoji: '🎲' },
     many: { title: `Many Random (${Math.min(manyCount, names.length)})`, emoji: '🌀' },
+    queue: { title: `Urutan Acak (${names.length})`, emoji: '📋' },
     pair: { title: 'Pair Mode', emoji: '🔗' },
     team: { title: `Team Builder (${teamCount} Tim)`, emoji: '👥' },
   }
+
+  // Keyboard shortcut: Ctrl+Enter / Cmd+Enter to Randomize
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        if (canRandom() && !isSpinning) {
+          e.preventDefault()
+          doRandom()
+        }
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  })
 
   const handleExportPng = async () => {
     if (!result || isExporting) return
     setIsExporting(true)
     const filename = `randomizen_${mode}_${Date.now()}.png`
-    await exportWithOffscreenContainer(
+    const ok = await exportWithOffscreenContainer(
       () =>
         buildResultExportCard({
           mode,
           modeTitle: modeLabels[mode]?.title || mode,
           result,
           namesCount: names.length,
+          teamNames,
         }),
       filename,
-      { scale: 3, backgroundColor: '#080E21' }
+      { scale: 3, backgroundColor: '#EAF0FF' }
     )
     setIsExporting(false)
+    showToast(
+      ok ? '📸 Gambar PNG HD berhasil disimpan!' : 'Gagal export gambar PNG',
+      ok ? 'success' : 'error'
+    )
   }
 
   return (
@@ -533,6 +640,35 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
         </div>
 
         <div className="flex flex-wrap gap-2 items-center">
+          {supportsAutoRemove && (
+            <motion.button
+              onClick={() => setAutoRemoveWinner(!autoRemoveWinner)}
+              whileTap={{ scale: 0.94 }}
+              title="Otomatis hapus nama yang terpilih dari daftar"
+              className={`text-xs font-mono font-bold rounded-full border-2 border-slate-900 px-3 py-1.5 transition-all ${
+                autoRemoveWinner
+                  ? 'bg-[#FFE600] text-slate-900 shadow-[2px_2px_0px_#0F172A]'
+                  : 'bg-white text-slate-600 hover:bg-blue-50'
+              }`}
+            >
+              {autoRemoveWinner ? '✓ Auto-Hapus ON' : '○ Auto-Hapus'}
+            </motion.button>
+          )}
+
+          {history.length > 0 && (
+            <motion.button
+              onClick={() => setShowHistory((v) => !v)}
+              whileTap={{ scale: 0.94 }}
+              className={`text-xs font-mono font-bold rounded-full border-2 border-slate-900 px-3 py-1.5 transition-all ${
+                showHistory
+                  ? 'bg-[#1B4FFF] text-white shadow-[2px_2px_0px_#FFE600]'
+                  : 'bg-white text-slate-900 hover:bg-blue-50 shadow-[2px_2px_0px_#1B4FFF]'
+              }`}
+            >
+              📜 Riwayat ({history.length})
+            </motion.button>
+          )}
+
           {mode === 'spinner' && (
             <motion.button
               onClick={() => setIsMaximized(true)}
@@ -626,8 +762,8 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
           </div>
         )}
 
-        {/* Double / Many mode — list cards */}
-        {(mode === 'double' || mode === 'many') && (
+        {/* Double / Many / Queue mode — list cards */}
+        {(mode === 'double' || mode === 'many' || mode === 'queue') && (
           <div className="flex flex-col gap-2">
             {isSpinning ? (
               <div className="bg-white/70 border border-white rounded-3xl p-10 flex items-center justify-center">
@@ -730,12 +866,19 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
                   }`}
                 >
                   <div
-                    className={`font-display font-extrabold text-sm mb-2.5 pb-1.5 border-b-2 border-slate-900/10 flex justify-between items-center ${
+                    className={`font-display font-extrabold text-sm mb-2.5 pb-1.5 border-b-2 border-slate-900/10 flex justify-between items-center gap-2 ${
                       i % 2 === 0 ? 'text-[#1B4FFF]' : 'text-slate-900'
                     }`}
                   >
-                    <span>Tim {i + 1}</span>
-                    <span className="font-mono text-[11px] bg-white border border-slate-900 px-2 py-0.5 rounded-full text-slate-900">
+                    <input
+                      type="text"
+                      value={teamNames[i] ?? `Tim ${i + 1}`}
+                      onChange={(e) => setTeamName(i, e.target.value)}
+                      maxLength={24}
+                      aria-label={`Nama Tim ${i + 1}`}
+                      className="bg-transparent border-b border-transparent focus:border-slate-900 outline-none font-display font-extrabold text-sm w-full min-w-0"
+                    />
+                    <span className="font-mono text-[11px] bg-white border border-slate-900 px-2 py-0.5 rounded-full text-slate-900 flex-shrink-0">
                       {team.length}
                     </span>
                   </div>
@@ -797,7 +940,12 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
               Randomizing...
             </>
           ) : (
-            <>🍙 RANDOMIZE!</>
+            <>
+              <span>🍙 RANDOMIZE!</span>
+              <span className="hidden sm:inline-block text-[10px] font-mono font-semibold bg-white/20 border border-white/30 rounded-full px-2 py-0.5 ml-1">
+                Ctrl+Enter
+              </span>
+            </>
           )}
         </span>
       </motion.button>
@@ -807,6 +955,61 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
           Tambah nama dulu di panel kiri!
         </p>
       )}
+
+      {/* Collapsible History Log */}
+      <AnimatePresence>
+        {showHistory && history.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            className="overflow-hidden"
+          >
+            <div className="bg-white/90 border-2 border-slate-900 rounded-2xl p-3.5 shadow-[4px_4px_0px_#1B4FFF]">
+              <div className="flex items-center justify-between mb-2 pb-1.5 border-b border-slate-900/10">
+                <span className="font-mono text-xs font-extrabold text-slate-900 uppercase">
+                  📜 Riwayat Putaran Terakhir
+                </span>
+                <button
+                  onClick={() => {
+                    clearHistory()
+                    setShowHistory(false)
+                  }}
+                  className="font-mono text-[11px] font-bold text-rose-600 hover:underline"
+                >
+                  Hapus Riwayat
+                </button>
+              </div>
+              <div className="max-h-36 overflow-y-auto space-y-1.5 pr-1">
+                {history.map((item) => (
+                  <div
+                    key={item.id}
+                    className="flex items-center justify-between gap-2 text-xs bg-blue-50/70 border border-slate-900/15 rounded-xl px-2.5 py-1.5"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <span className="font-mono text-[10px] font-bold text-[#1B4FFF] mr-1.5">
+                        [{item.time}] {item.mode}:
+                      </span>
+                      <span className="font-semibold text-slate-900 break-words">
+                        {item.summary}
+                      </span>
+                    </div>
+                    <button
+                      onClick={() => {
+                        navigator.clipboard.writeText(item.summary)
+                        showToast('📋 Riwayat disalin!', 'success')
+                      }}
+                      className="font-mono text-[10px] font-bold bg-white border border-slate-900 rounded-full px-2 py-0.5 hover:bg-[#FFE600] flex-shrink-0"
+                    >
+                      Copy
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Maximize Overlay for Spinner */}
       <AnimatePresence>

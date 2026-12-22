@@ -28,6 +28,7 @@ export default function App() {
     teamCount, setTeamCount,
     pairs, setPairs,
     isMuted, toggleMuted,
+    toast,
   } = useStore()
 
   const modeName = {
@@ -35,6 +36,7 @@ export default function App() {
     spinner: 'Spinner Wheel',
     double: 'Double Random',
     many: 'Many Random',
+    queue: 'Urutan Acak',
     pair: 'Pair Mode',
     team: 'Team Builder',
     tournament: 'Turnamen Bracket',
@@ -94,9 +96,7 @@ export default function App() {
                     <span className="text-slate-900">Rando</span>
                     <span className="text-[#1B4FFF]">Mizen</span>
                   </span>
-                  <span className="hidden sm:inline-flex items-center gap-1 font-mono text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-[#FFE600] text-slate-900 border-2 border-slate-900 shadow-[2px_2px_0px_#0F172A]">
-                    🍙 GEN-Z
-                  </span>
+
                 </h1>
                 <p className="font-mono text-[11px] text-slate-600 font-semibold mt-1">
                   Name Randomizer &amp; Tournament Bracket
@@ -123,11 +123,10 @@ export default function App() {
                 whileTap={{ scale: 0.92 }}
                 title={isMuted ? 'Nyalakan suara efek' : 'Matikan suara efek'}
                 aria-label={isMuted ? 'Nyalakan suara efek' : 'Matikan suara efek'}
-                className={`border-2 border-slate-900 rounded-full px-3.5 py-1 font-mono text-xs font-bold transition-all flex items-center gap-1.5 shadow-[2px_2px_0px_#0F172A] ${
-                  isMuted
-                    ? 'bg-rose-100 text-rose-700 hover:bg-rose-200'
-                    : 'bg-[#FFE600] text-slate-900 hover:bg-yellow-300'
-                }`}
+                className={`border-2 border-slate-900 rounded-full px-3.5 py-1 font-mono text-xs font-bold transition-all flex items-center gap-1.5 shadow-[2px_2px_0px_#0F172A] ${isMuted
+                  ? 'bg-rose-100 text-rose-700 hover:bg-rose-200'
+                  : 'bg-[#FFE600] text-slate-900 hover:bg-yellow-300'
+                  }`}
               >
                 <span>{isMuted ? '🔇' : '🔊'}</span>
                 <span className="hidden md:inline">{isMuted ? 'Muted' : 'Sound'}</span>
@@ -147,9 +146,8 @@ export default function App() {
 
         {/* ===== MAIN 2-COLUMN WORKSPACE ===== */}
         <div
-          className={`flex-1 grid grid-cols-1 gap-4 min-h-0 items-start ${
-            isTournament ? 'lg:grid-cols-[280px_1fr]' : 'lg:grid-cols-[330px_1fr]'
-          }`}
+          className={`flex-1 grid grid-cols-1 gap-4 min-h-0 items-start ${isTournament ? 'lg:grid-cols-[280px_1fr]' : 'lg:grid-cols-[330px_1fr]'
+            }`}
         >
           {/* ===== LEFT PANEL — Name Input ===== */}
           <motion.aside
@@ -280,6 +278,27 @@ export default function App() {
           </p>
         </footer>
       </div>
+
+      {/* Global Toast Notification */}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            key={toast.id}
+            initial={{ opacity: 0, y: 24, scale: 0.92 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 16, scale: 0.95 }}
+            transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+            className={`fixed bottom-5 right-5 z-[100] max-w-sm px-4 py-3 rounded-2xl border-2 border-slate-900 font-mono text-xs font-bold flex items-center gap-2.5 ${toast.type === 'error'
+              ? 'bg-rose-100 text-rose-900 shadow-[4px_4px_0px_#0F172A]'
+              : toast.type === 'success'
+                ? 'bg-[#FFE600] text-slate-900 shadow-[4px_4px_0px_#1B4FFF]'
+                : 'bg-white text-slate-900 shadow-[4px_4px_0px_#1B4FFF]'
+              }`}
+          >
+            <span>{toast.message}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

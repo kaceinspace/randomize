@@ -32,6 +32,8 @@ export async function exportNodeToPng(
       scale: safeScale,
       useCORS: true,
       logging: false,
+      x: 0,
+      y: 0,
       width,
       height,
       windowWidth: width + 64,
@@ -79,9 +81,9 @@ export async function exportWithOffscreenContainer(
   options = {}
 ) {
   const host = document.createElement('div')
-  host.style.position = 'fixed'
+  host.style.position = 'absolute'
   host.style.left = '-99999px'
-  host.style.top = '0'
+  host.style.top = '0px'
   host.style.width = 'max-content'
   host.style.zIndex = '-1'
   host.style.pointerEvents = 'none'
