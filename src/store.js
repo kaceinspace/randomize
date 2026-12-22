@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { setSoundMuted } from './utils/sounds'
 
 export const useStore = create(
   persist(
@@ -10,6 +11,7 @@ export const useStore = create(
       teamCount: 2,
       pairs: { groupA: [], groupB: [] },
       tournament: null, // { rounds: [...], currentRound: 0, champion: null }
+      isMuted: false,
 
       setNames: (names) => set({ names }),
       setActiveMode: (activeMode) => set({ activeMode }),
@@ -17,6 +19,12 @@ export const useStore = create(
       setTeamCount: (teamCount) => set({ teamCount }),
       setPairs: (pairs) => set({ pairs }),
       setTournament: (tournament) => set({ tournament }),
+      toggleMuted: () =>
+        set((state) => {
+          const next = !state.isMuted
+          setSoundMuted(next)
+          return { isMuted: next }
+        }),
     }),
     {
       name: 'randomix-session',

@@ -36,9 +36,9 @@ export default function ManyRandomConfig({ count, max, onChange }) {
             accentColor: '#1B4FFF',
           }}
         />
-        <div className="flex justify-between mt-1">
-          <span className="font-mono text-xs text-white/25">1</span>
-          <span className="font-mono text-xs text-white/25">{safeMax}</span>
+        <div className="flex justify-between mt-1.5">
+          <span className="font-mono text-xs text-white/50">1</span>
+          <span className="font-mono text-xs text-white/50">{safeMax}</span>
         </div>
       </div>
 

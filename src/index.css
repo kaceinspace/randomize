@@ -27,6 +27,7 @@ body {
 /* ===== SCROLLBAR ===== */
 ::-webkit-scrollbar {
   width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: #0A0A0A;
@@ -37,6 +38,31 @@ body {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #FFE600;
+}
+
+/* ===== RANGE SLIDERS ===== */
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  background: #FFE600;
+  border: 2.5px solid #0A0A0A;
+  box-shadow: 2px 2px 0px #0A0A0A;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+input[type='range']::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+input[type='range']::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  background: #FFE600;
+  border: 2.5px solid #0A0A0A;
+  box-shadow: 2px 2px 0px #0A0A0A;
+  border-radius: 0;
+  cursor: pointer;
 }
 
 /* ===== GLASSMORPHISM UTILITIES ===== */

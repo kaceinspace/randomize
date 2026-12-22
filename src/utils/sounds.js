@@ -4,6 +4,11 @@
  */
 
 let audioCtx = null
+let isMuted = false
+
+export function setSoundMuted(muted) {
+  isMuted = Boolean(muted)
+}
 
 function getCtx() {
   if (!audioCtx) {
@@ -15,6 +20,7 @@ function getCtx() {
 }
 
 function playOscillator({ freq = 440, type = 'sine', duration = 0.1, gain = 0.3, startFreq, endFreq, delay = 0 }) {
+  if (isMuted) return
   try {
     const ctx = getCtx()
     const osc = ctx.createOscillator()

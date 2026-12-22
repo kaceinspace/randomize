@@ -36,9 +36,9 @@ export default function TeamBuilderConfig({ teamCount, max, onChange }) {
             accentColor: '#FFE600',
           }}
         />
-        <div className="flex justify-between mt-1">
-          <span className="font-mono text-xs text-white/25">2</span>
-          <span className="font-mono text-xs text-white/25">{safeMax} tim</span>
+        <div className="flex justify-between mt-1.5">
+          <span className="font-mono text-xs text-white/50">2</span>
+          <span className="font-mono text-xs text-white/50">{safeMax} tim</span>
         </div>
       </div>
 

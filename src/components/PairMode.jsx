@@ -83,8 +83,8 @@ export default function PairMode({ names, pairs, onPairsChange }) {
                   ))}
                 </AnimatePresence>
                 {members.length === 0 && (
-                  <p className="text-white/20 text-xs font-mono italic">
-                    Drag nama ke sini atau klik +
+                  <p className="text-white/45 text-xs font-mono italic">
+                    Drag nama ke sini atau klik A / B
                   </p>
                 )}
               </div>
