@@ -38,7 +38,7 @@ export default function PairMode({ names, pairs, onPairsChange }) {
       </div>
 
       {/* Group A & B */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {['A', 'B'].map(group => {
           const key = group === 'A' ? 'groupA' : 'groupB'
           const members = pairs[key] || []

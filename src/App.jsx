@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useStore } from './store'
 import NameInput from './components/NameInput'
@@ -39,6 +40,7 @@ export default function App() {
   }
 
   const isTournament = activeMode === 'tournament'
+  const [isNamesCollapsed, setIsNamesCollapsed] = useState(false)
 
   return (
     <div className="min-h-screen grid-bg noise-overlay relative overflow-x-hidden">
@@ -70,21 +72,30 @@ export default function App() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, type: 'spring' }}
         >
-          <div className="glass border-2 border-white/15 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-[6px_6px_0px_#1B4FFF]">
-            <div className="flex items-center gap-3.5">
+          <div className="relative glass border-2 border-white/20 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-[4px_4px_0px_#1B4FFF] sm:shadow-[6px_6px_0px_#1B4FFF] overflow-hidden">
+            {/* Top accent bar */}
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#1B4FFF] via-[#00C2FF] to-[#FFE600]" />
+
+            <div className="flex items-center gap-3.5 pt-0.5">
               <motion.div
-                animate={{ rotate: [0, 10, -10, 0] }}
-                transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}
-                className="text-3xl sm:text-4xl select-none"
+                whileHover={{ rotate: 18, scale: 1.05 }}
+                animate={{ rotate: [0, 6, -6, 0] }}
+                transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+                className="w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center bg-brute-blue border-2 border-white shadow-[3px_3px_0px_#FFE600] text-2xl sm:text-3xl select-none flex-shrink-0"
               >
                 🎲
               </motion.div>
               <div>
-                <h1 className="font-display font-black text-xl sm:text-2xl md:text-3xl tracking-tight leading-none">
-                  <span className="text-white">Rando</span>
-                  <span className="text-yellow-400">Mizen</span>
+                <h1 className="font-display font-black text-xl sm:text-2xl md:text-3xl tracking-tight leading-none flex items-center gap-1.5">
+                  <span>
+                    <span className="text-white">Rando</span>
+                    <span className="text-yellow-400">Mizen</span>
+                  </span>
+                  <span className="hidden sm:inline-block font-mono text-[10px] font-bold uppercase px-1.5 py-0.5 bg-yellow-400/15 border border-yellow-400/40 text-yellow-300 align-middle">
+                    PRO
+                  </span>
                 </h1>
-                <p className="font-mono text-[11px] text-white/50 uppercase tracking-widest mt-1">
+                <p className="font-mono text-[10px] sm:text-[11px] text-white/55 uppercase tracking-widest mt-1">
                   Name Randomizer &amp; Bracket Studio
                 </p>
               </div>
@@ -133,8 +144,8 @@ export default function App() {
 
         {/* ===== MAIN 2-COLUMN WORKSPACE ===== */}
         <div
-          className={`flex-1 grid grid-cols-1 gap-4 min-h-0 ${
-            isTournament ? 'lg:grid-cols-[270px_1fr]' : 'lg:grid-cols-[320px_1fr]'
+          className={`flex-1 grid grid-cols-1 gap-4 min-h-0 items-start ${
+            isTournament ? 'lg:grid-cols-[280px_1fr]' : 'lg:grid-cols-[330px_1fr]'
           }`}
         >
           {/* ===== LEFT PANEL — Name Input ===== */}
@@ -142,20 +153,31 @@ export default function App() {
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.12, type: 'spring', stiffness: 160 }}
-            className="glass border-2 border-white/15 p-4 flex flex-col shadow-[5px_5px_0px_#1B4FFF] min-h-[360px] lg:max-h-[calc(100vh-220px)]"
+            className="glass border-2 border-white/15 p-3.5 sm:p-4 flex flex-col shadow-[4px_4px_0px_#1B4FFF] sm:shadow-[5px_5px_0px_#1B4FFF] min-w-0 w-full lg:sticky lg:top-5 lg:h-[calc(100vh-205px)] lg:min-h-[480px]"
           >
-            <div className="flex items-center justify-between gap-2 mb-3 pb-2.5 border-b border-white/10">
+            <div className={`flex items-center justify-between gap-2 ${isNamesCollapsed ? 'lg:mb-3 lg:pb-2.5 lg:border-b lg:border-white/10' : 'mb-3 pb-2.5 border-b border-white/10'}`}>
               <div className="flex items-center gap-2">
                 <div className="w-3 h-3 bg-blue-500 border border-blue-300" />
-                <span className="font-mono text-xs text-blue-300 uppercase tracking-widest font-bold">
+                <span className="font-mono text-xs text-blue-300 uppercase tracking-wider font-bold">
                   Panel Nama
                 </span>
+                <span className="lg:hidden font-mono text-[11px] text-white/55">
+                  ({names.length})
+                </span>
               </div>
-              <span className="font-mono text-[11px] text-white/45">
-                Enter / Paste
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="hidden lg:inline font-mono text-[11px] text-white/45">
+                  Enter / Paste
+                </span>
+                <button
+                  onClick={() => setIsNamesCollapsed((v) => !v)}
+                  className="lg:hidden font-mono text-[11px] border border-white/20 text-white/75 px-2 py-0.5 hover:border-blue-400"
+                >
+                  {isNamesCollapsed ? '▾ Buka' : '▴ Tutup'}
+                </button>
+              </div>
             </div>
-            <div className="flex-1 min-h-0">
+            <div className={`flex-1 min-h-0 ${isNamesCollapsed ? 'hidden lg:block' : 'block'}`}>
               <NameInput names={names} onNamesChange={setNames} />
             </div>
           </motion.aside>
@@ -169,7 +191,7 @@ export default function App() {
           >
             {isTournament ? (
               /* Dedicated full-stage Tournament workspace */
-              <div className="flex-1 glass border-2 border-yellow-400/35 p-4 sm:p-5 shadow-[6px_6px_0px_#FFE600] flex flex-col min-w-0">
+              <div className="flex-1 glass border-2 border-yellow-400/35 p-3.5 sm:p-5 shadow-[4px_4px_0px_#FFE600] sm:shadow-[6px_6px_0px_#FFE600] flex flex-col min-w-0 max-w-full overflow-hidden">
                 <div className="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-white/10">
                   <div className="flex items-center gap-2">
                     <div className="w-3 h-3 bg-yellow-400 border border-yellow-200" />
@@ -186,7 +208,13 @@ export default function App() {
                 </div>
               </div>
             ) : (
-              <>
+              <div
+                className={`grid grid-cols-1 gap-4 flex-1 ${
+                  activeMode === 'many' || activeMode === 'team' || activeMode === 'pair'
+                    ? 'xl:grid-cols-[360px_1fr] xl:items-start'
+                    : ''
+                }`}
+              >
                 {/* Config panel - appears for Many, Team, Pair */}
                 <AnimatePresence>
                   {(activeMode === 'many' || activeMode === 'team' || activeMode === 'pair') && (
@@ -224,7 +252,7 @@ export default function App() {
                 {/* Result Display — grows to fill */}
                 <motion.div
                   layout
-                  className="flex-1 glass border-2 border-white/15 p-4 sm:p-5 shadow-[5px_5px_0px_rgba(27,79,255,0.6)] flex flex-col min-h-[380px]"
+                  className="flex-1 glass border-2 border-white/15 p-3.5 sm:p-5 shadow-[4px_4px_0px_rgba(27,79,255,0.6)] sm:shadow-[5px_5px_0px_rgba(27,79,255,0.6)] flex flex-col min-h-[320px] sm:min-h-[420px] lg:min-h-[calc(100vh-205px)] min-w-0"
                 >
                   <div className="flex items-center justify-between gap-2 mb-3 pb-2.5 border-b border-white/10">
                     <div className="flex items-center gap-2">
@@ -247,7 +275,7 @@ export default function App() {
                     />
                   </div>
                 </motion.div>
-              </>
+              </div>
             )}
           </motion.main>
         </div>

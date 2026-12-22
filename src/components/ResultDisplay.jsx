@@ -43,7 +43,7 @@ function describeSlice(cx, cy, r, startAngle, endAngle) {
   ].join(' ')
 }
 
-function SpinnerWheel({ names, rotationDeg, size = 272 }) {
+function SpinnerWheel({ names, rotationDeg, maxSize = 272 }) {
   const count = Math.max(names.length, 1)
   const sliceAngle = 360 / count
   const cx = 160
@@ -54,8 +54,8 @@ function SpinnerWheel({ names, rotationDeg, size = 272 }) {
 
   return (
     <div
-      className="relative mx-auto my-3 flex items-center justify-center select-none"
-      style={{ width: size, height: size }}
+      className="relative mx-auto my-3 flex items-center justify-center select-none w-full aspect-square"
+      style={{ maxWidth: maxSize }}
     >
       {/* Top Pointer */}
       <div
@@ -524,7 +524,7 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="font-display font-extrabold text-base sm:text-lg uppercase tracking-widest text-white flex items-center gap-2">
+          <h2 className="font-display font-extrabold text-sm sm:text-lg uppercase tracking-wide sm:tracking-widest text-white flex items-center gap-2">
             <span>{modeLabels[mode]?.emoji}</span>
             <span>{modeLabels[mode]?.title}</span>
           </h2>
@@ -585,27 +585,39 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
       <div className="flex-1 flex flex-col gap-3 min-h-0 overflow-y-auto pr-1">
         {/* Single mode — big slot machine */}
         {mode === 'single' && (
-          <div className="glass border-2 border-white/15 p-6 flex flex-col items-center gap-3">
-            <div className="w-full border-2 border-blue-500/40 bg-blue-950/40 p-5 text-center" style={{ minHeight: 88 }}>
+          <div className="relative glass border-2 border-white/20 p-4 sm:p-8 flex flex-col items-center justify-center gap-4 my-auto w-full max-w-2xl mx-auto shadow-[4px_4px_0px_rgba(27,79,255,0.45)]">
+            {/* Corner accents */}
+            <span className="absolute top-1.5 left-1.5 w-2.5 h-2.5 border-t-2 border-l-2 border-yellow-400/70" />
+            <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 border-t-2 border-r-2 border-yellow-400/70" />
+            <span className="absolute bottom-1.5 left-1.5 w-2.5 h-2.5 border-b-2 border-l-2 border-yellow-400/70" />
+            <span className="absolute bottom-1.5 right-1.5 w-2.5 h-2.5 border-b-2 border-r-2 border-yellow-400/70" />
+
+            <div className="w-full border-2 border-blue-400/50 bg-gradient-to-b from-blue-950/70 to-[#060B1A]/90 p-5 sm:p-7 text-center shadow-[inset_0_0_30px_rgba(27,79,255,0.2)]" style={{ minHeight: 96 }}>
               <SlotMachine isSpinning={isSpinning} value={result?.value} />
             </div>
             {result && (
-              <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="font-mono text-xs text-white/60">
+              <motion.div
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="font-mono text-xs text-yellow-300 bg-yellow-400/10 border border-yellow-400/35 px-3 py-1"
+              >
                 🎉 Selamat! Nama terpilih secara acak.
-              </motion.p>
+              </motion.div>
             )}
           </div>
         )}
 
         {/* Spinner mode */}
         {mode === 'spinner' && (
-          <div className="glass border-2 border-white/15 p-5 flex flex-col items-center gap-3 overflow-hidden">
-            <SpinnerWheel names={names} rotationDeg={rotationDeg} />
+          <div className="glass border-2 border-white/20 p-5 sm:p-6 flex flex-col items-center justify-center gap-4 overflow-hidden my-auto w-full max-w-2xl mx-auto shadow-[4px_4px_0px_rgba(27,79,255,0.45)]">
+            <div className="p-2.5 rounded-full bg-gradient-to-tr from-blue-600/30 via-cyan-400/15 to-yellow-400/30 border border-white/15">
+              <SpinnerWheel names={names} rotationDeg={rotationDeg} maxSize={320} />
+            </div>
             {result && !isSpinning && (
               <motion.div
                 initial={{ opacity: 0, y: 10, scale: 0.85 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                className="font-display font-black text-2xl sm:text-3xl text-yellow-400 text-center mt-1"
+                className="font-display font-black text-2xl sm:text-3xl text-yellow-400 text-center mt-1 bg-yellow-400/10 border-2 border-yellow-400/50 px-5 py-2 shadow-[3px_3px_0px_#FFE600]"
               >
                 🎉 {result.value} 🎉
               </motion.div>
@@ -660,7 +672,7 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: i * 0.07, type: 'spring', stiffness: 200 }}
-                  className="grid grid-cols-[1fr_auto_1fr] gap-2.5 items-center"
+                  className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] gap-2 sm:gap-2.5 items-center"
                 >
                   <div className="glass-blue border border-blue-400/50 p-3 text-center">
                     <p className="text-[11px] text-blue-300/80 font-mono mb-0.5">Kelompok A</p>
@@ -758,7 +770,7 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
           relative w-full py-4 font-display font-black text-lg uppercase tracking-widest
           border-3 transition-all overflow-hidden
           ${canRandom() && !isSpinning
-            ? 'bg-brute-blue border-white text-white shadow-[5px_5px_0px_#FFE600] hover:shadow-[7px_7px_0px_#FFE600] cursor-pointer'
+            ? 'bg-gradient-to-r from-[#1B4FFF] to-[#2563EB] border-white text-white shadow-[5px_5px_0px_#FFE600] hover:shadow-[7px_7px_0px_#FFE600] cursor-pointer'
             : 'bg-white/5 border-white/20 text-white/35 cursor-not-allowed shadow-none'
           }
         `}
@@ -806,12 +818,12 @@ export default function ResultDisplay({ mode, names, manyCount, pairs, teamCount
               ×
             </button>
 
-            <div className="flex-1 w-full flex flex-col items-center justify-center max-w-3xl gap-6">
-              <div className="hidden sm:block">
-                <SpinnerWheel names={names} rotationDeg={rotationDeg} size={420} />
+            <div className="flex-1 w-full flex flex-col items-center justify-center max-w-3xl gap-5">
+              <div className="hidden sm:flex w-full justify-center">
+                <SpinnerWheel names={names} rotationDeg={rotationDeg} maxSize={400} />
               </div>
-              <div className="sm:hidden">
-                <SpinnerWheel names={names} rotationDeg={rotationDeg} size={290} />
+              <div className="sm:hidden flex w-full justify-center px-4">
+                <SpinnerWheel names={names} rotationDeg={rotationDeg} maxSize={280} />
               </div>
 
               <div className="min-h-[72px] flex items-center justify-center w-full">

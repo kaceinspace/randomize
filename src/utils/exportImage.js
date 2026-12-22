@@ -16,11 +16,12 @@ export async function exportNodeToPng(
       await document.fonts.ready
     }
 
-    // Give layout / SVG a frame to settle
+    // Give layout / SVG / web fonts a couple of frames to settle
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
 
-    const width = Math.max(node.scrollWidth || node.offsetWidth || 800, 1)
-    const height = Math.max(node.scrollHeight || node.offsetHeight || 600, 1)
+    const rect = node.getBoundingClientRect()
+    const width = Math.ceil(Math.max(rect.width, node.scrollWidth || 0, 1))
+    const height = Math.ceil(Math.max(rect.height, node.scrollHeight || 0, 1))
 
     // Clamp scale so total canvas dimensions stay safely under browser limits (~8000px)
     const maxDim = Math.max(width, height)
@@ -33,8 +34,8 @@ export async function exportNodeToPng(
       logging: false,
       width,
       height,
-      windowWidth: width,
-      windowHeight: height,
+      windowWidth: width + 64,
+      windowHeight: height + 64,
       scrollX: 0,
       scrollY: 0,
     })
@@ -81,6 +82,7 @@ export async function exportWithOffscreenContainer(
   host.style.position = 'fixed'
   host.style.left = '-99999px'
   host.style.top = '0'
+  host.style.width = 'max-content'
   host.style.zIndex = '-1'
   host.style.pointerEvents = 'none'
   host.style.opacity = '1'
